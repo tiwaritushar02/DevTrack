@@ -1,4 +1,4 @@
-const monogoose = require('monogoose');
+const mongoose = require("mongoose");
 const User = require('../models/userModel');
 const Organisation = require('../models/organisationModel');
 const { hashPassword } = require('../utils/password');

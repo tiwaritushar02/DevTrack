@@ -1,23 +1,31 @@
-const express =require('express');
-const cors=require('cors');
-require('dotenv').config();
-const connectDB=require('./config/db');   
-const organisationRoutes=require('./routes/organisationRoutes');
-const userRoutes = require("./routes/userRoutes");
-const app=express();
+const express = require("express");
+const cors = require("cors");
+require("dotenv").config();
 
+const connectDB = require("./config/db");
+const organisationRoutes = require("./routes/organisationRoutes");
+const userRoutes = require("./routes/userRoutes");
+const authRoutes = require("./routes/authRoutes");
+
+const app = express();
+
+// Middleware
 app.use(cors());
 app.use(express.json());
+
+// Routes
+app.use("/api/auth", authRoutes);
 app.use("/api/organisations", organisationRoutes);
 app.use("/api/users", userRoutes);
-const PORT=Number(process.env.PORT) || 3000;
 
-app.get('/', (req, res) => {
+const PORT = Number(process.env.PORT) || 3000;
+
+app.get("/", (req, res) => {
     res.send("DevTrack Backend is running");
 });
 
-connectDB().then(()=>{
+connectDB().then(() => {
     app.listen(PORT, () => {
         console.log(`Server is running on port ${PORT}`);
-    });     
+    });
 });

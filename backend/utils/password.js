@@ -1,4 +1,4 @@
-const bcrypt = require('bcryptjs');
+const bcrypt = require('bcrypt');
 
 const hashPassword = async (password) => {
     if(typeof password !== 'string' || password.length === 0 || Buffer.byteLength(password, "utf8") > 72){ 
