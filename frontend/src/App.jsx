@@ -20,7 +20,8 @@ import ProjectIssues from "./pages/ProjectIssues";
 import IssueDetails from "./pages/IssueDetails";
 import Notifications from "./pages/Notifications";
 import ProjectActivity from "./pages/ProjectActivity";
-
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 
 function DashboardRedirect() {
 
@@ -174,7 +175,14 @@ function App() {
                                 path="/projects/:projectId/activity"
                                 element={<ProjectActivity />}
                             />
-
+                              <Route
+                               path="/forgot-password"
+                               element={<ForgotPassword />}
+                               />
+                                  <Route
+                                   path="/reset-password"
+                                   element={<ResetPassword />}
+                                  />
                         </Route>
 
                     </Route>

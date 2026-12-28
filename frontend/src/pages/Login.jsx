@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 function Login() {
@@ -12,6 +12,9 @@ function Login() {
 
     const { login, user, loading } = useAuth();
 
+
+    // Handle Login
+
     const handleSubmit = async (e) => {
 
         e.preventDefault();
@@ -20,15 +23,21 @@ function Login() {
         setSubmitting(true);
 
         try {
+
             await login(email, password);
 
         } catch (error) {
+
             setError(error.message);
 
         } finally {
+
             setSubmitting(false);
         }
     };
+
+
+    // Check Existing Session
 
     if (loading) {
         return <p>Checking session...</p>;
@@ -37,6 +46,7 @@ function Login() {
     if (user) {
         return <Navigate to="/dashboard" replace />;
     }
+
 
     return (
         <div className="login-container">
@@ -61,6 +71,12 @@ function Login() {
                     onChange={e => setPassword(e.target.value)}
                     required
                 />
+
+                {/* Forgot Password */}
+
+                <Link to="/forgot-password">
+                    Forgot Password?
+                </Link>
 
                 {error && <p>{error}</p>}
 
