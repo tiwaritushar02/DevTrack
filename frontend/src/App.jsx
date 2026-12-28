@@ -1,0 +1,148 @@
+import {
+    BrowserRouter,
+    Routes,
+    Route,
+    Navigate
+} from "react-router-dom";
+
+import {
+    AuthProvider,
+    useAuth
+} from "./context/AuthContext";
+
+import Login from "./pages/Login";
+import Dashboard from "./pages/Dashboard";
+import Projects from "./pages/Projects";
+import ProtectedRoute from "./components/ProtectedRoute";
+import DashboardLayout from "./layouts/DashboardLayout";
+import ProjectTeam from "./pages/ProjectTeam";
+
+function DashboardRedirect() {
+
+    const { user } = useAuth();
+
+    const roleRoutes = {
+        admin: "/admin/dashboard",
+        manager: "/manager/dashboard",
+        developer: "/developer/dashboard",
+        tester: "/tester/dashboard"
+    };
+
+    const destination = roleRoutes[user.role];
+
+    if (!destination) {
+        return <p>Invalid user role</p>;
+    }
+
+    return <Navigate to={destination} replace />;
+}
+
+
+function App() {
+
+    return (
+        <BrowserRouter>
+
+            <AuthProvider>
+
+                <Routes>
+
+                    <Route
+                        path="/"
+                        element={<Navigate to="/login" replace />}
+                    />
+
+                    <Route
+                        path="/login"
+                        element={<Login />}
+                    />
+
+                    {/* Authenticated Routes */}
+
+                    <Route element={<ProtectedRoute />}>
+
+                        <Route element={<DashboardLayout />}>
+
+                            <Route
+                                path="/dashboard"
+                                element={<DashboardRedirect />}
+                            />
+
+                            {/* Admin */}
+
+                            <Route
+                                element={
+                                    <ProtectedRoute
+                                        allowedRoles={["admin"]}
+                                    />
+                                }
+                            >
+                                <Route
+                                    path="/admin/dashboard"
+                                    element={<Dashboard />}
+                                />
+                            </Route>
+
+                            {/* Manager */}
+
+                            <Route
+                                element={
+                                    <ProtectedRoute
+                                        allowedRoles={["manager"]}
+                                    />
+                                }
+                            >
+                                <Route
+                                    path="/manager/dashboard"
+                                    element={<Dashboard />}
+                                />
+                            </Route>
+
+                            {/* Developer */}
+
+                            <Route
+                                element={
+                                    <ProtectedRoute
+                                        allowedRoles={["developer"]}
+                                    />
+                                }
+                            >
+                                <Route
+                                    path="/developer/dashboard"
+                                    element={<Dashboard />}
+                                />
+                            </Route>
+
+                            {/* Tester */}
+
+                            <Route
+                                element={
+                                    <ProtectedRoute
+                                        allowedRoles={["tester"]}
+                                    />
+                                }
+                            >
+                                <Route
+                                    path="/tester/dashboard"
+                                    element={<Dashboard />}
+                                />
+                            </Route>
+
+                        </Route>
+
+                    </Route>
+
+                    <Route
+                        path="*"
+                        element={<Navigate to="/dashboard" replace />}
+                    />
+
+                </Routes>
+
+            </AuthProvider>
+
+        </BrowserRouter>
+    );
+}
+
+export default App;

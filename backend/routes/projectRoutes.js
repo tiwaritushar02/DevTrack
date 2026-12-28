@@ -1,35 +1,79 @@
 const express = require("express");
 const router = express.Router();
-const { authorizeProjectAccess } =
-    require("../middleware/projectMiddleware");
 
-const {
-    createProject,
-    getProjects, updateProject
-} = require("../controllers/projectController");
+
+// Middleware Imports
 
 const {
     authenticate,
     authorizeRoles
 } = require("../middleware/authMiddleware");
-const {addProjectMember, getProjectMember, removeProjectMember}=require("../controllers/projectController");
+
+const {
+    authorizeProjectAccess
+} = require("../middleware/projectMiddleware");
+
+const {
+    uploadScreenshot
+} = require("../middleware/uploadMiddleware");
+
+
+// Project Controller
+
+const {
+    createProject,
+    getProjects,
+    updateProject,
+    getProjectById,
+    getProjectProgress
+} = require("../controllers/projectController");
+
+
+// Project Member Controller
+
+const {
+    addProjectMember,
+    getProjectMembers,
+    removeProjectMember
+} = require("../controllers/projectMemberController");
+
+
+// Issue Controller
+
 const {
     createIssue,
     assignIssue,
-    getIssues
+    getIssues,
+    updateIssueStatus
 } = require("../controllers/issueController");
+
+
+// Comment Controller
+
 const {
     addComment,
     getComments
 } = require("../controllers/commentController");
-const { uploadScreenshot } =
-    require("../middleware/uploadMiddleware");
+
+
+// Attachment Controller
 
 const {
     addAttachment,
     getAttachments,
     getAttachmentImage
 } = require("../controllers/attachmentController");
+
+
+// Activity Controller
+
+const {
+    getProjectActivity
+} = require("../controllers/activityController");
+
+
+// Project Routes
+
 router.post(
     "/",
     authenticate,
@@ -38,23 +82,36 @@ router.post(
 );
 
 router.get(
+    "/",
+    authenticate,
+    authorizeRoles("admin", "manager", "developer", "tester"),
+    getProjects
+);
+
+router.get(
     "/:projectId",
     authenticate,
     authorizeProjectAccess,
     getProjectById
 );
-router.get(
-    "/:projectId/progress",
-    authenticate,
-    authorizeProjectAccess,
-    getProjectProgress
-);
+
 router.patch(
     "/:id",
     authenticate,
     authorizeRoles("admin", "manager"),
     updateProject
 );
+
+router.get(
+    "/:projectId/progress",
+    authenticate,
+    authorizeProjectAccess,
+    getProjectProgress
+);
+
+
+// Project Member Routes
+
 router.post(
     "/:projectId/members",
     authenticate,
@@ -66,20 +123,32 @@ router.get(
     "/:projectId/members",
     authenticate,
     authorizeRoles("admin", "manager"),
-    getProjectMember
-);  
+    getProjectMembers
+);
+
 router.delete(
     "/:projectId/members/:userId",
     authenticate,
     authorizeRoles("admin", "manager"),
     removeProjectMember
 );
+
+
+// Issue Routes
+
 router.post(
     "/:projectId/issues",
     authenticate,
     authorizeRoles("admin", "manager", "tester"),
     authorizeProjectAccess,
     createIssue
+);
+
+router.get(
+    "/:projectId/issues",
+    authenticate,
+    authorizeProjectAccess,
+    getIssues
 );
 
 router.patch(
@@ -90,12 +159,17 @@ router.patch(
     assignIssue
 );
 
-router.get(
-    "/:projectId/issues",
+router.patch(
+    "/:projectId/issues/:issueId/status",
     authenticate,
+    authorizeRoles("developer", "tester"),
     authorizeProjectAccess,
-    getIssues
+    updateIssueStatus
 );
+
+
+// Comment Routes
+
 router.post(
     "/:projectId/issues/:issueId/comments",
     authenticate,
@@ -109,6 +183,10 @@ router.get(
     authorizeProjectAccess,
     getComments
 );
+
+
+// Attachment Routes
+
 router.post(
     "/:projectId/issues/:issueId/attachments",
     authenticate,
@@ -129,6 +207,23 @@ router.get(
     authenticate,
     authorizeProjectAccess,
     getAttachmentImage
+);
+
+
+// Activity Log Routes
+
+router.get(
+    "/:projectId/activity",
+    authenticate,
+    authorizeProjectAccess,
+    getProjectActivity
+);
+router.get(
+    "/:projectId/available-members",
+    authenticate,
+    authorizeRoles("admin", "manager"),
+    authorizeProjectAccess,
+    getAvailableMembers
 );
 
 module.exports = router;

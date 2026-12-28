@@ -2,6 +2,10 @@ const mongoose = require("mongoose");
 const Issue = require("../models/issueModel");
 const User = require("../models/userModel");
 const ProjectMember = require("../models/projectMemberModel");
+const { recordIssueEvent } = require("../utils/issueEvents");
+
+
+// Create Issue
 
 const createIssue = async (req, res) => {
     try {
@@ -34,12 +38,20 @@ const createIssue = async (req, res) => {
             createdBy: req.user._id
         });
 
+        await recordIssueEvent(
+            req,
+            issue,
+            "issue_created",
+            "A new issue was created"
+        );
+
         return res.status(201).json({
             message: "Issue created successfully",
             issue
         });
 
     } catch (error) {
+
         if (error.name === "ValidationError") {
             return res.status(400).json({
                 message: "Invalid issue details"
@@ -51,6 +63,10 @@ const createIssue = async (req, res) => {
         });
     }
 };
+
+
+// Assign Issue
+
 const assignIssue = async (req, res) => {
     try {
         const { issueId } = req.params;
@@ -114,6 +130,14 @@ const assignIssue = async (req, res) => {
             });
         }
 
+        await recordIssueEvent(
+            req,
+            issue,
+            "issue_assigned",
+            "An issue has been assigned to you",
+            issue.assignedTo
+        );
+
         return res.status(200).json({
             message: "Issue assigned successfully",
             issue
@@ -125,6 +149,10 @@ const assignIssue = async (req, res) => {
         });
     }
 };
+
+
+// Get Issues — Searching, Filtering, Sorting and Pagination
+
 const getIssues = async (req, res) => {
     try {
         const {
@@ -159,11 +187,16 @@ const getIssues = async (req, res) => {
             projectId: req.project._id
         };
 
-        // Status filtering
+        // Status Filtering
+
         if (status !== undefined) {
+
             if (![
-                "open", "in_progress", "resolved",
-                "closed", "reopened"
+                "open",
+                "in_progress",
+                "resolved",
+                "closed",
+                "reopened"
             ].includes(status)) {
                 return res.status(400).json({
                     message: "Invalid status"
@@ -173,10 +206,15 @@ const getIssues = async (req, res) => {
             filter.status = status;
         }
 
-        // Priority filtering
+        // Priority Filtering
+
         if (priority !== undefined) {
+
             if (![
-                "low", "medium", "high", "critical"
+                "low",
+                "medium",
+                "high",
+                "critical"
             ].includes(priority)) {
                 return res.status(400).json({
                     message: "Invalid priority"
@@ -187,6 +225,7 @@ const getIssues = async (req, res) => {
         }
 
         // Searching
+
         if (
             typeof search !== "string" ||
             search.length > 100
@@ -197,18 +236,30 @@ const getIssues = async (req, res) => {
         }
 
         if (search.trim()) {
+
             const safeSearch = search.trim().replace(
                 /[.*+?^${}()|[\]\\]/g,
                 "\\$&"
             );
 
             filter.$or = [
-                { title: { $regex: safeSearch, $options: "i" } },
-                { description: { $regex: safeSearch, $options: "i" } }
+                {
+                    title: {
+                        $regex: safeSearch,
+                        $options: "i"
+                    }
+                },
+                {
+                    description: {
+                        $regex: safeSearch,
+                        $options: "i"
+                    }
+                }
             ];
         }
 
         // Sorting
+
         if (!["latest", "oldest"].includes(sort)) {
             return res.status(400).json({
                 message: "Invalid sort option"
@@ -218,15 +269,21 @@ const getIssues = async (req, res) => {
         const direction = sort === "oldest" ? 1 : -1;
 
         // Pagination
+
         const skip = (pageNumber - 1) * limitNumber;
 
         const [issues, totalIssues] = await Promise.all([
+
             Issue.find(filter)
-                .sort({ createdAt: direction, _id: direction })
+                .sort({
+                    createdAt: direction,
+                    _id: direction
+                })
                 .skip(skip)
                 .limit(limitNumber),
 
             Issue.countDocuments(filter)
+
         ]);
 
         return res.status(200).json({
@@ -236,7 +293,9 @@ const getIssues = async (req, res) => {
                 currentPage: pageNumber,
                 limit: limitNumber,
                 totalIssues,
-                totalPages: Math.ceil(totalIssues / limitNumber)
+                totalPages: Math.ceil(
+                    totalIssues / limitNumber
+                )
             }
         });
 
@@ -246,6 +305,10 @@ const getIssues = async (req, res) => {
         });
     }
 };
+
+
+// Update Issue Status
+
 const updateIssueStatus = async (req, res) => {
     try {
         const { issueId } = req.params;
@@ -337,6 +400,25 @@ const updateIssueStatus = async (req, res) => {
             });
         }
 
+        // Determine notification recipient
+
+        const recipientId =
+            status === "resolved"
+                ? updatedIssue.createdBy
+                : ["closed", "reopened"].includes(status)
+                    ? updatedIssue.assignedTo
+                    : null;
+
+        // Generate activity log and notification
+
+        await recordIssueEvent(
+            req,
+            updatedIssue,
+            "issue_status_changed",
+            `Issue status changed to ${status}`,
+            recipientId
+        );
+
         return res.status(200).json({
             message: "Issue status updated successfully",
             issue: updatedIssue
@@ -348,6 +430,7 @@ const updateIssueStatus = async (req, res) => {
         });
     }
 };
+
 
 module.exports = {
     createIssue,

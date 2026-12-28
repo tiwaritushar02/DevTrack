@@ -4,14 +4,14 @@ const Organisation = require('../models/organisationModel');
 const { hashPassword } = require('../utils/password');
 const createUser = async (req, res) => {
     try {
-        const {
-            name,
-            email,
-            password,
-            role,
-            organisationId
-        } = req.body;
+const {
+    name,
+    email,
+    password,
+    role
+} = req.body || {};
 
+const organisationId = req.user.organisationId;
         if (!name || !email || !password || !role || !organisationId) {
             return res.status(400).json({
                 message: "All required fields must be provided"

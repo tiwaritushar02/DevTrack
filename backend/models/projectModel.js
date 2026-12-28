@@ -20,7 +20,7 @@ const projectSchema = new mongoose.Schema({
         ref: 'User',
         required: true
     },
-    createBy: {
+    createdBy: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
         required: true

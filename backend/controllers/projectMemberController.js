@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 const Project = require("../models/projectModel");
 const User = require("../models/userModel");
 const ProjectMember = require("../models/projectMemberModel");
-
+const Issue = require("../models/issueModel");
 const findManagedProject = async (projectId, user) => {
 
     const filter = {
@@ -155,7 +155,18 @@ const removeProjectMember = async (req, res) => {
                 message: "Project is archived"
             });
         }
+        const pendingIssue = await Issue.exists({
+    projectId,
+    organisationId: req.user.organisationId,
+    assignedTo: userId,
+    status: { $ne: "closed" }
+});
 
+if (pendingIssue) {
+    return res.status(409).json({
+        message: "Employee has pending issues in this project"
+    });
+}
         const member = await ProjectMember.findOneAndDelete({
             projectId,
             userId,
@@ -178,9 +189,38 @@ const removeProjectMember = async (req, res) => {
         });
     }
 };
+const getAvailableMembers = async (req, res) => {
+    try {
 
+        const memberIds = await ProjectMember.distinct(
+            "userId",
+            {
+                projectId: req.project._id,
+                organisationId: req.user.organisationId
+            }
+        );
+
+        const users = await User.find({
+            organisationId: req.user.organisationId,
+            role: { $in: ["developer", "tester"] },
+            isActive: true,
+            _id: { $nin: memberIds }
+        }).select("_id name email role");
+
+        return res.status(200).json({
+            message: "Available members retrieved successfully",
+            users
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            message: "Error fetching available members"
+        });
+    }
+};
 module.exports = {
     addProjectMember,
     getProjectMembers,
-    removeProjectMember
+    removeProjectMember,
+    getAvailableMembers
 };

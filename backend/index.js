@@ -9,7 +9,10 @@ const authRoutes = require("./routes/authRoutes");
 const projectRoutes = require("./routes/projectRoutes");
 
 const app = express();
+const notificationRoutes =
+    require("./routes/notificationRoutes");
 
+app.use("/api/notifications", notificationRoutes);
 // Middleware
 app.use(cors());
 app.use(express.json());
