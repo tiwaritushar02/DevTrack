@@ -184,7 +184,7 @@ function ProjectIssues() {
             <h1>{project?.name}</h1>
             <h2>Issue Tracking</h2>
 
-            {error && <p>{error}</p>}
+            {error && <p role="alert">{error}</p>}
 
             {canCreateIssue &&
                 project &&
@@ -206,44 +206,52 @@ function ProjectIssues() {
 
                 <form onSubmit={handleCreateIssue}>
 
-                    <input
-                        type="text"
-                        name="title"
-                        placeholder="Issue Title"
-                        value={formData.title}
-                        onChange={handleChange}
-                        required
-                    />
+                    <label>Issue Title
+                        <input
+                            type="text"
+                            name="title"
+                            placeholder="Issue Title"
+                            value={formData.title}
+                            onChange={handleChange}
+                            required
+                        />
+                    </label>
 
-                    <textarea
-                        name="description"
-                        placeholder="Issue Description"
-                        value={formData.description}
-                        onChange={handleChange}
-                    />
+                    <label>Issue Description
+                        <textarea
+                            name="description"
+                            placeholder="Issue Description"
+                            value={formData.description}
+                            onChange={handleChange}
+                        />
+                    </label>
 
-                    <select
-                        name="issueType"
-                        value={formData.issueType}
-                        onChange={handleChange}
-                    >
-                        <option value="bug">Bug</option>
-                        <option value="task">Task</option>
-                        <option value="improvement">
-                            Improvement
-                        </option>
-                    </select>
+                    <label>Issue type
+                        <select aria-label="Issue type"
+                            name="issueType"
+                            value={formData.issueType}
+                            onChange={handleChange}
+                        >
+                            <option value="bug">Bug</option>
+                            <option value="task">Task</option>
+                            <option value="improvement">
+                                Improvement
+                            </option>
+                        </select>
+                    </label>
 
-                    <select
-                        name="priority"
-                        value={formData.priority}
-                        onChange={handleChange}
-                    >
-                        <option value="low">Low</option>
-                        <option value="medium">Medium</option>
-                        <option value="high">High</option>
-                        <option value="critical">Critical</option>
-                    </select>
+                    <label>Priority
+                        <select aria-label="Priority"
+                            name="priority"
+                            value={formData.priority}
+                            onChange={handleChange}
+                        >
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                            <option value="critical">Critical</option>
+                        </select>
+                    </label>
 
                     <button disabled={submitting}>
                         {submitting ? "Creating..." : "Submit Issue"}
@@ -253,7 +261,7 @@ function ProjectIssues() {
             )}
 
 
-            {/* Search */}
+            <div className="dt-filters">
 
             <form onSubmit={e => {
                 e.preventDefault();
@@ -277,7 +285,7 @@ function ProjectIssues() {
 
             {/* Status Filter */}
 
-            <select
+            <select aria-label="Filter by status"
                 value={filters.status}
                 onChange={e =>
                     updateFilter("status", e.target.value)
@@ -294,7 +302,7 @@ function ProjectIssues() {
 
             {/* Priority Filter */}
 
-            <select
+            <select aria-label="Filter by priority"
                 value={filters.priority}
                 onChange={e =>
                     updateFilter("priority", e.target.value)
@@ -310,7 +318,7 @@ function ProjectIssues() {
 
             {/* Sorting */}
 
-            <select
+            <select aria-label="Sort issues"
                 value={filters.sort}
                 onChange={e =>
                     updateFilter("sort", e.target.value)
@@ -331,7 +339,7 @@ function ProjectIssues() {
             </button>
 
 
-            {/* Issue Listing */}
+            </div>
 
             <h3>Total Issues: {pagination.totalIssues}</h3>
 
@@ -352,11 +360,11 @@ function ProjectIssues() {
 
                     <p>{issue.description}</p>
 
-                    <p>Type: {issue.issueType}</p>
+                    <span className="badge">{issue.issueType}</span>
 
-                    <p>Priority: {issue.priority}</p>
+                    <span className="badge" data-state={issue.priority}>{issue.priority} priority</span>
 
-                    <p>Status: {issue.status}</p>
+                    <span className="badge" data-state={issue.status}>{issue.status.replaceAll("_", " ")}</span>
 
                     {/* View Issue Details */}
 

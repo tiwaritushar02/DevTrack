@@ -1,0 +1,160 @@
+/* Shared workspace typography and navigation */
+.dt-layout {
+    --ink: #172747;
+    --muted: #536580;
+    --line: #dfe6f0;
+    --blue: #1264ce;
+    --navy: #08245c;
+    font-size: 15px;
+    line-height: 1.55;
+    letter-spacing: normal;
+    color: var(--ink);
+}
+.dt-layout :is(h1,h2,h3) { font-family: inherit; color: inherit; line-height: 1.3; letter-spacing: -.025em; font-weight: 700 }
+.dt-layout svg { flex: none; width: 20px; height: 20px; stroke-width: 1.8 }
+.dt-layout .dt-sidebar { background: var(--navy); border-radius: 0; padding: 24px 16px; width: 234px; position: sticky; top: 0; height: 100dvh; overflow: auto }
+.dt-sidebar h1 { font: 700 34px/1.35 "Istok Web", sans-serif; color: white }
+.dt-navigation { gap: 7px; margin-top: 40px }
+.dt-navigation a, .dt-logout { gap: 13px; font-size: 15px; min-height: 48px; padding: 12px 15px; border-radius: 9px }
+.dt-navigation a.active { background: #195bb9 }
+.dt-topbar { min-height: 84px; padding: 16px 4%; border-bottom: 1px solid var(--line) }
+.dt-topbar h2 { font-size: clamp(21px,2vw,28px) }
+.dt-topbar-right { gap: 14px }
+.dt-topbar-right a { display: grid; place-items: center; color: var(--ink); padding: 10px; border-radius: 50% }
+.dt-topbar-right a:is(:hover,.active) { background: #eaf2ff; color: var(--blue) }
+.dt-avatar { width: 42px; height: 42px; font-size: 19px }
+.dt-profile { font-weight: 700; border-left: 1px solid var(--line); padding-left: 20px; max-width: 200px; overflow-wrap: anywhere }
+.dt-profile small { display: block; font-weight: 500; color: var(--muted) }
+.dt-main { padding: 32px 4% 60px; max-width: 1450px; margin: auto; overflow-wrap: anywhere }
+.dt-main :is(h1,h2,h3) { margin: 0 0 16px }
+.dt-main h1, .dt-overview > h2 { font-size: clamp(23px,2vw,30px); margin-bottom: 22px }
+.dt-main h2 { font-size: 20px }
+.dt-main h3 { font-size: 16px }
+.dt-main p { color: var(--muted); margin: 8px 0 14px }
+.dt-main small { color: var(--muted); font-size: 13px }
+.dt-main a { color: var(--blue); text-decoration: none }
+.dt-main a:hover { text-decoration: underline }
+.dt-layout :focus-visible, .dt-login :focus-visible { outline: 3px solid #54aaff; outline-offset: 3px }
+
+/* Overview */
+.dt-stat-grid { gap: 16px }
+.dt-stat-card { height: auto; padding: 20px; gap: 4px; align-items: flex-start }
+.dt-stat-card svg, .dt-project-row svg:first-child, .dt-activity-row svg:first-child {
+    padding: 9px; width: 40px; height: 40px; color: #185bca; background: #e8f1ff; border-radius: 11px
+}
+.dt-stat-card:nth-child(2) svg { background: #eeeaff; color: #6441b6 }
+.dt-stat-card:nth-child(3) svg { background: #fff1da; color: #a85406 }
+.dt-stat-card:nth-child(4) svg { background: #def7ee; color: #07765a }
+.dt-stat-card p { margin: 8px 0 0; font-size: 14px }
+.dt-main :is(.dt-project-panel,.dt-activity-panel,.project-card,.issue-card,.comment,.activity,.notification,.issue-attachments,.dt-table,.dt-filters),
+.dt-main form:not(.dt-filters form) {
+    background: white; border: 1px solid var(--line); border-radius: 14px; padding: clamp(16px,2vw,26px);
+    box-shadow: 0 3px 8px #14305b04; margin: 18px 0; min-height: 0
+}
+.dt-project-panel header, .dt-main :is(.dt-project-row,.dt-activity-row) {
+    display: flex; align-items: center; gap: 14px; justify-content: space-between
+}
+.dt-project-panel header h2 { margin: 0 }
+.dt-project-panel header { margin-bottom: 12px }
+.dt-main :is(.dt-project-row,.dt-activity-row) { font-size: 15px; padding: 14px 0; border: none; min-height: 0; color: var(--ink) }
+.dt-main :is(.dt-project-row,.dt-activity-row):not(:last-child) { border-bottom: 1px solid var(--line) }
+.dt-main :is(.dt-project-row,.dt-activity-row):hover { color: var(--blue); text-decoration: none }
+.dt-project-row strong,.dt-activity-row span { flex: 1 }
+.dt-activity-row small { flex: none }
+.dt-project-row svg:last-child,.dt-activity-row svg:last-child { color: #7586a0 }
+
+/* Forms and lists */
+.dt-main button, .dt-recovery button {
+    font: inherit; font-weight: 600; color: white; background: var(--blue,#017ade); border-radius: 8px;
+    border: 0; padding: 10px 18px; min-height: 42px; cursor: pointer
+}
+.dt-main button:hover, .dt-recovery button:hover { background: #094baf }
+.dt-main button:disabled, .dt-recovery button:disabled { opacity: .55; cursor: not-allowed }
+.dt-main button + button, .issues-page > span { margin-inline: 10px }
+.dt-main > div > button { margin-bottom: 18px }
+.dt-main form { display: flex; flex-wrap: wrap; align-items: center; gap: 14px }
+.dt-main form :is(h2,h3,p,textarea) { flex-basis: 100%; margin: 0 }
+.dt-main :is(input,textarea,select), .dt-recovery input {
+    background: #fbfcfe; color: #172747; font: inherit; border: 1px solid #c9d5e6;
+    border-radius: 8px; min-width: 0; max-width: 100%; padding: 10px 13px; flex: 1 1 165px
+}
+.dt-main textarea { min-height: 94px; resize: vertical }
+.dt-main .dt-table { overflow-x: auto; padding: 0 }
+.dt-main table { width: 100%; border-collapse: collapse; white-space: nowrap }
+.dt-main :is(th,td) { padding: 16px 20px; text-align: left; border-bottom: 1px solid #eef2f7 }
+.dt-main th { color: var(--muted); background: #f9fbfe; font-size: 13px }
+.dt-main tr:hover { background: #f5f9ff }
+.dt-tabs,.dt-filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px }
+.dt-tabs a { padding: 8px 12px; border-radius: 8px; color: var(--muted) }
+.dt-tabs a.active,.dt-tabs a:hover { background: #dceaff; color: #114caa; text-decoration: none }
+.dt-filters form { flex: 2 1 270px }
+.project-list { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,330px),1fr)); gap: 18px }
+.dt-main .project-card { margin: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 12px 16px; min-width: 0 }
+.project-card > :is(h2,p,div) { flex-basis: 100%; margin: 0 }
+.project-card > p { order: 1 }
+.project-card > .badge { order: -1 }
+.project-card > :is(a,div) { order: 2; font-size: 14px; align-self: center }
+.project-card > div { padding-top: 14px; border-top: 1px solid var(--line) }
+.project-card button,.team-page td button,.dt-filters > button { background: #edf3ff; color: #194da3; min-height: 36px; padding: 7px 14px }
+.project-card button:last-child,.team-page td button { color: #a83241; background: #fff0f1 }
+.project-card button:hover,.team-page td button:hover,.dt-filters > button:hover { background: #e2eaf7 }
+.badge { display: inline-block; background: #eef2f7; color: #495c77; font-size: 13px; padding: 4px 11px; border-radius: 20px; text-transform: capitalize; margin-right: 5px }
+.badge:is([data-state=active],[data-state=resolved],[data-state=completed],[data-state=low]) { color: #08654f; background: #def7ee }
+.badge:is([data-state=open],[data-state=planning],[data-state=in_progress]) { color: #164baf; background: #e6efff }
+.badge:is([data-state=critical],[data-state=high],[data-state=reopened]) { color: #a02938; background: #ffe9eb }
+.issue-card a { display: inline-block; margin: 10px 6px }
+.issue-details > p { white-space: pre-wrap }
+.issue-attachments img { max-width: 100%; height: auto }
+.dt-main .notification[data-unread=true],.dt-main .activity { border-left: 4px solid var(--blue) }
+.notification a { margin-inline: 12px }
+.project-activity progress { width: 100%; accent-color: var(--blue); height: 20px }
+.dt-main [role=alert],.dt-recovery [role=alert] { color: #a02938; background: #fff0f1; padding: 12px }
+.dt-main [role=status],.dt-recovery [role=status] { color: #08654f; background: #def7ee; padding: 12px }
+
+/* Password recovery */
+.dt-recovery :is(h1,h2) { font: 400 clamp(28px,3vw,42px)/1.25 "Castoro",serif; color: #101828 }
+.dt-recovery form { display: grid; gap: 24px; margin: 42px 0 20px }
+.dt-recovery input { width: 100%; padding: 18px; background: var(--input); border: none; border-radius: 0 }
+.dt-recovery a { display: inline-block; color: #0759ad; margin-top: 22px }
+.dt-recovery button { min-height: 56px; background: #0865be }
+@media (max-width: 900px) {
+    .dt-layout .dt-sidebar { width: 190px; padding-inline: 10px }
+    .dt-navigation a, .dt-logout { padding-inline: 10px; gap: 8px }
+    .dt-profile { display: none }
+}
+@media (max-width: 700px) {
+    .dt-layout .dt-sidebar { position: static; width: 100%; height: auto; display: grid; grid-template-columns: 1fr auto; padding: 10px 16px }
+    .dt-sidebar h1 { padding: 0; font-size: 27px; align-self: center }
+    .dt-logout { grid-area: 1/2; margin: 0 }
+    .dt-navigation { grid-column: 1/-1; flex-direction: row; margin-top: 8px; gap: 4px; justify-content: space-around }
+    .dt-navigation a { flex-direction: column; gap: 4px; padding: 7px 4px; font-size: 12px; flex: 1; text-align: center }
+    .dt-topbar { min-height: 66px; padding: 10px 16px }
+    .dt-topbar-right { gap: 4px }
+    .dt-avatar { width: 34px; height: 34px; font-size: 16px }
+    .dt-main { padding: 20px 16px }
+    .dt-stat-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px }
+    .dt-stat-card { padding: 14px }
+    .dt-stat-card p { font-size: 13px }
+    .dt-main :is(.dt-project-row,.dt-activity-row) { gap: 8px; font-size: 14px }
+    .dt-activity-row small { display: none }
+    .dt-tabs { gap: 3px; font-size: 13px }
+    .dt-tabs a { padding: 8px }
+    .dt-main form > :is(input,textarea,select,button) { width: 100%; flex-basis: 100%; margin: 0 }
+    .issues-page > span { margin-inline: 6px; font-size: 13px }
+    .issues-page > button { padding-inline: 10px }
+}
+
+.dt-directory { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px }
+.dt-directory h2 { margin: 0 }
+.dt-main label, .dt-recovery label { display: grid; gap: 7px; min-width: 0 }
+.dt-main label { flex: 1 1 205px; font-size: 14px; color: var(--muted) }
+.dt-main label:has(textarea) { flex-basis: 100% }
+.dt-main form:has(label) { align-items: end }
+.dt-directory label { max-width: 362px; flex-basis: 320px }
+.dt-directory input { background: white }
+.dt-main label :is(input,textarea,select) { width: 100%; font-size: 15px }
+.dt-main form button + button { margin: 0 }
+@media (max-width: 700px) {
+    .dt-main form label, .dt-directory label { flex-basis: 100%; max-width: none }
+    .dt-main label :is(input,textarea,select) { font-size: 16px }
+}

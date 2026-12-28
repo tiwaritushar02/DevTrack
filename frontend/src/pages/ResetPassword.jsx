@@ -93,27 +93,31 @@ function ResetPassword() {
 
             <form onSubmit={handleSubmit}>
 
-                <input
-                    type="password"
-                    placeholder="New password"
-                    aria-label="New password"
-                    autoComplete="new-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                />
+                <label>New password
+                    <input
+                        type="password"
+                        placeholder="New password"
+                        aria-label="New password"
+                        autoComplete="new-password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                    />
+                </label>
 
-                <input
-                    type="password"
-                    placeholder="Confirm password"
-                    aria-label="Confirm password"
-                    autoComplete="new-password"
-                    value={confirmPassword}
-                    onChange={(e) =>
-                        setConfirmPassword(e.target.value)
-                    }
-                    required
-                />
+                <label>Confirm password
+                    <input
+                        type="password"
+                        placeholder="Confirm password"
+                        aria-label="Confirm password"
+                        autoComplete="new-password"
+                        value={confirmPassword}
+                        onChange={(e) =>
+                            setConfirmPassword(e.target.value)
+                        }
+                        required
+                    />
+                </label>
 
                 <button type="submit" disabled={loading}>
                     {loading ? "Resetting..." : "Reset Password"}

@@ -139,7 +139,7 @@ function ProjectTeam() {
             <h1>{project.name}</h1>
             <h2>Team Management</h2>
 
-            {error && <p>{error}</p>}
+            {error && <p role="alert">{error}</p>}
 
             <h3>Total Members: {members.length}</h3>
 
@@ -147,30 +147,32 @@ function ProjectTeam() {
 
                 <form onSubmit={handleAddMember}>
 
-                    <select
-                        value={selectedUser}
-                        onChange={e =>
-                            setSelectedUser(e.target.value)
-                        }
-                        required
-                    >
+                    <label>New member
+                        <select aria-label="New member"
+                            value={selectedUser}
+                            onChange={e =>
+                                setSelectedUser(e.target.value)
+                            }
+                            required
+                        >
 
-                        <option value="">
-                            Select Employee
-                        </option>
-
-                        {availableUsers.map(employee => (
-
-                            <option
-                                key={employee._id}
-                                value={employee._id}
-                            >
-                                {employee.name} - {employee.role}
+                            <option value="">
+                                Select Employee
                             </option>
 
-                        ))}
+                            {availableUsers.map(employee => (
 
-                    </select>
+                                <option
+                                    key={employee._id}
+                                    value={employee._id}
+                                >
+                                    {employee.name} - {employee.role}
+                                </option>
+
+                            ))}
+
+                        </select>
+                    </label>
 
                     <button
                         type="submit"
@@ -182,7 +184,7 @@ function ProjectTeam() {
                 </form>
             )}
 
-            <table>
+            <div className="dt-table"><table>
 
                 <thead>
 
@@ -232,7 +234,7 @@ function ProjectTeam() {
 
                 </tbody>
 
-            </table>
+            </table></div>
 
         </div>
     );

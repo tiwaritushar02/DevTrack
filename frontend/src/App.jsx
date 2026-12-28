@@ -11,7 +11,6 @@ import {
 } from "./context/AuthContext";
 
 import Login from "./pages/Login";
-import Dashboard from "./pages/Dashboard";
 import Projects from "./pages/Projects";
 import ProtectedRoute from "./components/ProtectedRoute";
 import DashboardLayout from "./layouts/DashboardLayout";
@@ -22,6 +21,9 @@ import Notifications from "./pages/Notifications";
 import ProjectActivity from "./pages/ProjectActivity";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
+import Employees from "./pages/Employees";
+import RecoveryLayout from "./layouts/RecoveryLayout";
+import Dashboard from "./pages/Dashboard";
 
 function DashboardRedirect() {
 
@@ -63,8 +65,10 @@ function App() {
                         element={<Login />}
                     />
 
-                    <Route path="/forgot-password" element={<ForgotPassword />} />
-                    <Route path="/reset-password" element={<ResetPassword />} />
+                    <Route element={<RecoveryLayout />}>
+                        <Route path="/forgot-password" element={<ForgotPassword />} />
+                        <Route path="/reset-password" element={<ResetPassword />} />
+                    </Route>
 
                     {/* Authenticated Routes */}
 
@@ -89,6 +93,10 @@ function App() {
                                 <Route
                                     path="/admin/dashboard"
                                     element={<Dashboard />}
+                                />
+                                <Route
+                                    path="/admin/employees"
+                                    element={<Employees />}
                                 />
                             </Route>
 
@@ -178,6 +186,7 @@ function App() {
                                 path="/projects/:projectId/activity"
                                 element={<ProjectActivity />}
                             />
+
                         </Route>
 
                     </Route>

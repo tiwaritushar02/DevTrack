@@ -210,9 +210,9 @@ function IssueDetails() {
 
             <p>{issue.description}</p>
 
-            <p>Priority: {issue.priority}</p>
-            <p>Type: {issue.issueType}</p>
-            <p>Status: {issue.status}</p>
+            <span className="badge" data-state={issue.priority}>{issue.priority} priority</span>
+            <span className="badge">{issue.issueType}</span>
+            <span className="badge" data-state={issue.status}>{issue.status.replaceAll("_", " ")}</span>
 
             <p>
                 Assignment: {
@@ -222,7 +222,7 @@ function IssueDetails() {
                 }
             </p>
 
-            {error && <p>{error}</p>}
+            {error && <p role="alert">{error}</p>}
 
 
             {/* Manager Assignment */}
@@ -235,30 +235,32 @@ function IssueDetails() {
 
                     <h3>Assign Developer</h3>
 
-                    <select
-                        value={selectedDeveloper}
-                        onChange={e =>
-                            setSelectedDeveloper(e.target.value)
-                        }
-                        required
-                    >
+                    <label>Developer
+                        <select aria-label="Developer"
+                            value={selectedDeveloper}
+                            onChange={e =>
+                                setSelectedDeveloper(e.target.value)
+                            }
+                            required
+                        >
 
-                        <option value="">
-                            Select Developer
-                        </option>
-
-                        {developers.map(member => (
-
-                            <option
-                                key={member._id}
-                                value={member.userId._id}
-                            >
-                                {member.userId.name}
+                            <option value="">
+                                Select Developer
                             </option>
 
-                        ))}
+                            {developers.map(member => (
 
-                    </select>
+                                <option
+                                    key={member._id}
+                                    value={member.userId._id}
+                                >
+                                    {member.userId.name}
+                                </option>
+
+                            ))}
+
+                        </select>
+                    </label>
 
                     <button
                         disabled={submitting || !selectedDeveloper}
@@ -322,13 +324,15 @@ function IssueDetails() {
 
                 <form onSubmit={handleComment}>
 
-                    <textarea
-                        placeholder="Write a comment..."
-                        value={comment}
-                        onChange={e => setComment(e.target.value)}
-                        maxLength={2000}
-                        required
-                    />
+                    <label>Write a comment...
+                        <textarea
+                            placeholder="Write a comment..."
+                            value={comment}
+                            onChange={e => setComment(e.target.value)}
+                            maxLength={2000}
+                            required
+                        />
+                    </label>
 
                     <button
                         disabled={submitting || !comment.trim()}

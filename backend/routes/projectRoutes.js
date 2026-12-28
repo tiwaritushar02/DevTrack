@@ -45,6 +45,7 @@ const {
     createIssue,
     assignIssue,
     getIssues,
+    getIssueById,
     updateIssueStatus
 } = require("../controllers/issueController");
 
@@ -150,6 +151,13 @@ router.get(
     authenticate,
     authorizeProjectAccess,
     getIssues
+);
+
+router.get(
+    "/:projectId/issues/:issueId",
+    authenticate,
+    authorizeProjectAccess,
+    getIssueById
 );
 
 router.patch(

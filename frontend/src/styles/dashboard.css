@@ -1,0 +1,278 @@
+body:has(.dt-layout) {
+    margin: 0;
+    display: block;
+}
+
+#root:has(.dt-layout) {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    text-align: left;
+    border: 0;
+}
+
+.dt-layout {
+    min-height: 100vh;
+    display: flex;
+    background: #f2f5f9;
+    color: #192032;
+    font-family: "Inter", sans-serif;
+    color-scheme: light;
+}
+
+.dt-layout * {
+    box-sizing: border-box;
+}
+
+/* Sidebar */
+
+.dt-sidebar {
+    width: 245px;
+    flex-shrink: 0;
+    min-height: 100vh;
+    background: #162655;
+    color: white;
+    padding: 30px 16px 34px;
+    border-radius: 17px;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.dt-sidebar h1 {
+    margin: 0;
+    padding-left: 16px;
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 66px;
+    color: white;
+}
+
+/* Navigation */
+
+.dt-navigation {
+    margin-top: 43px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.dt-navigation a,
+.dt-logout {
+    display: flex;
+    align-items: center;
+    min-height: 83px;
+    padding: 16px;
+
+    color: white;
+    font-family: inherit;
+    font-size: 26px;
+    font-weight: 500;
+    text-decoration: none;
+
+    border-radius: 13px;
+    border: none;
+    background: transparent;
+}
+
+.dt-navigation a.active,
+.dt-navigation a:hover,
+.dt-logout:hover {
+    background: #30519b;
+}
+
+.dt-logout {
+    margin-top: auto;
+    width: 100%;
+    cursor: pointer;
+}
+
+/* Workspace */
+
+.dt-workspace {
+    flex: 1;
+    min-width: 0;
+}
+
+.dt-topbar {
+    min-height: 118px;
+    background: white;
+    padding: 20px 27px 20px 24px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.dt-topbar h2 {
+    margin: 0;
+    font-size: clamp(26px, 2.94vw, 42px);
+    font-weight: 700;
+    color: #192032;
+}
+
+.dt-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 33px;
+}
+
+.dt-avatar {
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+
+    background: #dee9fc;
+    color: #263fa9;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 32px;
+    font-weight: 500;
+}
+
+.dt-main {
+    padding: 23px 24px;
+}
+
+/* Overview */
+
+.dt-overview > h2 {
+    font-size: clamp(32px, 3.46vw, 50px);
+    font-weight: 700;
+    margin: 0 0 24px;
+    line-height: 66px;
+}
+
+/* Statistic Cards */
+
+.dt-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.dt-stat-card {
+    height: 130px;
+    padding: 24px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+}
+
+.dt-stat-card p {
+    margin: 0;
+    color: #475569;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.dt-stat-card strong {
+    color: #192032;
+    font-size: 32px;
+    line-height: 40px;
+}
+
+/* Recent Activity */
+
+.dt-activity-panel {
+    margin-top: 32px;
+    padding: 25px 24px 20px;
+    min-height: 387px;
+
+    background: white;
+    border: 3px solid #e3e8ef;
+    border-radius: 19px;
+}
+
+.dt-activity-panel h2 {
+    margin: 0 0 10px;
+    font-size: clamp(26px, 2.67vw, 38px);
+    font-weight: 700;
+}
+
+.dt-activity-row {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+
+    min-height: 90px;
+    padding: 16px 0;
+
+    color: #4a5567;
+    font-size: clamp(18px, 2.28vw, 33px);
+    text-decoration: none;
+
+    border-bottom: 3px solid #f2f5f9;
+}
+
+.dt-activity-row img {
+    display: block;
+    flex-shrink: 0;
+}
+
+.dt-activity-row:hover {
+    color: #30519b;
+}
+
+/* Responsive Design */
+
+@media (max-width: 1100px) {
+
+    .dt-stat-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .dt-sidebar {
+        width: 210px;
+    }
+
+    .dt-sidebar h1 {
+        font-size: 30px;
+    }
+
+    .dt-navigation a,
+    .dt-logout {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 700px) {
+
+    .dt-layout {
+        flex-direction: column;
+    }
+
+    .dt-sidebar {
+        width: 100%;
+        min-height: auto;
+    }
+
+    .dt-navigation {
+        margin-top: 12px;
+    }
+
+    .dt-navigation a {
+        min-height: 44px;
+    }
+
+    .dt-topbar {
+        min-height: 80px;
+    }
+
+    .dt-stat-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dt-main {
+        padding: 16px;
+    }
+}

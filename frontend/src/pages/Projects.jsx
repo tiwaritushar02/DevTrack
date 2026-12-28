@@ -15,6 +15,12 @@ function Projects() {
     const { user, token } = useAuth();
 
     const [projects, setProjects] = useState([]);
+    const [search, setSearch] = useState("");
+    const query = search.trim().toLowerCase();
+    const matches = projects.filter(item =>
+        [item.name, item.description, item.status].some(field => field?.toLowerCase().includes(query))
+    );
+
     const [managers, setManagers] = useState([]);
 
     const [showForm, setShowForm] = useState(false);
@@ -201,7 +207,7 @@ function Projects() {
     return (
         <div className="projects-page">
 
-            <h1>Projects</h1>
+            <h1>Project directory</h1>
 
             {canManage && (
                 <button
@@ -215,7 +221,7 @@ function Projects() {
                 </button>
             )}
 
-            {error && <p>{error}</p>}
+            {error && <p role="alert">{error}</p>}
 
             {showForm && canManage && (
 
@@ -225,61 +231,69 @@ function Projects() {
                         {editingId ? "Edit Project" : "New Project"}
                     </h2>
 
-                    <input
-                        type="text"
-                        name="name"
-                        placeholder="Project Name"
-                        value={formData.name}
-                        onChange={handleChange}
-                        required
-                    />
+                    <label>Project Name
+                        <input
+                            type="text"
+                            name="name"
+                            placeholder="Project Name"
+                            value={formData.name}
+                            onChange={handleChange}
+                            required
+                        />
+                    </label>
 
-                    <textarea
-                        name="description"
-                        placeholder="Project Description"
-                        value={formData.description}
-                        onChange={handleChange}
-                    />
+                    <label>Project Description
+                        <textarea
+                            name="description"
+                            placeholder="Project Description"
+                            value={formData.description}
+                            onChange={handleChange}
+                        />
+                    </label>
 
                     {user.role === "admin" && !editingId && (
 
-                        <select
-                            name="managerId"
-                            value={formData.managerId}
-                            onChange={handleChange}
-                            required
-                        >
+                        <label>Project manager
+                            <select aria-label="Project manager"
+                                name="managerId"
+                                value={formData.managerId}
+                                onChange={handleChange}
+                                required
+                            >
 
-                            <option value="">
-                                Select Project Manager
-                            </option>
-
-                            {managers.map(manager => (
-
-                                <option
-                                    key={manager._id}
-                                    value={manager._id}
-                                >
-                                    {manager.name}
+                                <option value="">
+                                    Select Project Manager
                                 </option>
 
-                            ))}
+                                {managers.map(manager => (
 
-                        </select>
+                                    <option
+                                        key={manager._id}
+                                        value={manager._id}
+                                    >
+                                        {manager.name}
+                                    </option>
+
+                                ))}
+
+                            </select>
+                        </label>
                     )}
 
                     {editingId && (
 
-                        <select
-                            name="status"
-                            value={formData.status}
-                            onChange={handleChange}
-                        >
-                            <option value="planning">Planning</option>
-                            <option value="active">Active</option>
-                            <option value="completed">Completed</option>
-                            <option value="archived">Archived</option>
-                        </select>
+                        <label>Project status
+                            <select aria-label="Project status"
+                                name="status"
+                                value={formData.status}
+                                onChange={handleChange}
+                            >
+                                <option value="planning">Planning</option>
+                                <option value="active">Active</option>
+                                <option value="completed">Completed</option>
+                                <option value="archived">Archived</option>
+                            </select>
+                        </label>
                     )}
 
                     <button
@@ -305,7 +319,16 @@ function Projects() {
 
             )}
 
-            <h2>Total Projects: {projects.length}</h2>
+            <div className="dt-directory">
+                <h2>Total Projects: {projects.length}</h2>
+                <label>Search projects
+                    <input type="search" aria-label="Search projects" placeholder="Search by name, description or status"
+                        value={search} onChange={e => setSearch(e.target.value)} />
+                </label>
+            </div>
+            {!loading && query && !matches.length && (
+                <p role="status">No matching projects. Try another search.</p>
+            )}
 
             {loading && <p>Loading projects...</p>}
 
@@ -317,7 +340,7 @@ function Projects() {
 
                 <div className="project-list">
 
-                    {projects.map(project => (
+                    {matches.map(project => (
 
                         <div
                             className="project-card"
@@ -328,11 +351,12 @@ function Projects() {
 
                             <p>{project.description}</p>
 
-                            <p>Status: {project.status}</p>
+                            <span className="badge" data-state={project.status}>{project.status}</span>
 
                             <Link to={`/projects/${project._id}/issues`}>
                                 View Issues
                             </Link>
+                            {canManage && <Link to={`/projects/${project._id}/team`}>Team</Link>}
                             <Link to={`/projects/${project._id}/activity`}>
                             Progress & Activity
                             </Link>

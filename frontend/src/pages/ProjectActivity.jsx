@@ -92,7 +92,7 @@ function ProjectActivity() {
 
             <h3>{progressData?.progress}%</h3>
 
-            <progress
+            <progress aria-label="Project completion"
                 value={progressData?.progress || 0}
                 max="100"
             />
@@ -102,6 +102,8 @@ function ProjectActivity() {
             <p>Closed Issues: {progressData?.closedIssues}</p>
 
             <h2>Recent Activity</h2>
+
+            {!activities.length && <p>No activity recorded yet.</p>}
 
             {activities.map(activity => (
 

@@ -13,7 +13,6 @@ const app = express();
 const notificationRoutes =
     require("./routes/notificationRoutes");
 
-app.use("/api/notifications", notificationRoutes);
 // Middleware
 app.disable("x-powered-by");
 
@@ -41,6 +40,7 @@ const apiLimiter = rateLimit({
 
 app.use("/api", apiLimiter);
 // Routes
+app.use("/api/notifications", notificationRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/organisations", organisationRoutes);
 app.use("/api/users", userRoutes);

@@ -45,14 +45,16 @@ function ForgotPassword() {
 
             <form onSubmit={handleSubmit}>
 
-                <input
-                    type="email"
-                    placeholder="Registered email"
-                    aria-label="Registered email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                />
+                <label>Registered email
+                    <input
+                        type="email"
+                        placeholder="Registered email"
+                        aria-label="Registered email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                    />
+                </label>
 
                 <button type="submit" disabled={loading}>
                     {loading ? "Sending..." : "Send Reset Link"}

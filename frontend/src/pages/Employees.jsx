@@ -7,6 +7,12 @@ function Employees() {
     const { token } = useAuth();
 
     const [employees, setEmployees] = useState([]);
+    const [search, setSearch] = useState("");
+    const query = search.trim().toLowerCase();
+    const matches = employees.filter(item =>
+        [item.name, item.email, item.role].some(field => field?.toLowerCase().includes(query))
+    );
+
     const [showForm, setShowForm] = useState(false);
 
     const [formData, setFormData] = useState({
@@ -124,60 +130,68 @@ function Employees() {
                 {showForm ? "Cancel" : "Add Employee"}
             </button>
 
-            {success && <p>{success}</p>}
+            {success && <p role="status">{success}</p>}
 
             {showForm && (
 
                 <form onSubmit={handleSubmit}>
 
-                    <input
-                        type="text"
-                        name="name"
-                        placeholder="Employee Name"
-                        value={formData.name}
-                        onChange={handleChange}
-                        required
-                    />
+                    <label>Employee Name
+                        <input
+                            type="text"
+                            name="name"
+                            placeholder="Employee Name"
+                            value={formData.name}
+                            onChange={handleChange}
+                            required
+                        />
+                    </label>
 
-                    <input
-                        type="email"
-                        name="email"
-                        placeholder="Employee Email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        required
-                    />
+                    <label>Employee Email
+                        <input
+                            type="email"
+                            name="email"
+                            placeholder="Employee Email"
+                            value={formData.email}
+                            onChange={handleChange}
+                            required
+                        />
+                    </label>
 
-                    <input
-                        type="password"
-                        name="password"
-                        placeholder="Initial Password"
-                        value={formData.password}
-                        onChange={handleChange}
-                        autoComplete="new-password"
-                        minLength={8}
-                        required
-                    />
+                    <label>Initial Password
+                        <input
+                            type="password"
+                            name="password"
+                            placeholder="Initial Password"
+                            value={formData.password}
+                            onChange={handleChange}
+                            autoComplete="new-password"
+                            minLength={8}
+                            required
+                        />
+                    </label>
 
-                    <select
-                        name="role"
-                        value={formData.role}
-                        onChange={handleChange}
-                    >
-                        <option value="manager">
-                            Project Manager
-                        </option>
+                    <label>Employee role
+                        <select aria-label="Employee role"
+                            name="role"
+                            value={formData.role}
+                            onChange={handleChange}
+                        >
+                            <option value="manager">
+                                Project Manager
+                            </option>
 
-                        <option value="developer">
-                            Developer
-                        </option>
+                            <option value="developer">
+                                Developer
+                            </option>
 
-                        <option value="tester">
-                            Tester
-                        </option>
-                    </select>
+                            <option value="tester">
+                                Tester
+                            </option>
+                        </select>
+                    </label>
 
-                    {formError && <p>{formError}</p>}
+                    {formError && <p role="alert">{formError}</p>}
 
                     <button
                         type="submit"
@@ -191,7 +205,16 @@ function Employees() {
                 </form>
             )}
 
-            <h2>Total Employees: {employees.length}</h2>
+            <div className="dt-directory">
+                <h2>Total Employees: {employees.length}</h2>
+                <label>Search employees
+                    <input type="search" aria-label="Search employees" placeholder="Search by name, email or role"
+                        value={search} onChange={e => setSearch(e.target.value)} />
+                </label>
+            </div>
+            {!loading && query && !matches.length && (
+                <p role="status">No matching employees. Try another search.</p>
+            )}
 
             {loading && <p>Loading employees...</p>}
 
@@ -199,7 +222,7 @@ function Employees() {
 
             {!loading && !listError && (
 
-                <table>
+                <div className="dt-table"><table>
 
                     <thead>
                         <tr>
@@ -212,7 +235,7 @@ function Employees() {
 
                     <tbody>
 
-                        {employees.map(employee => (
+                        {matches.map(employee => (
 
                             <tr key={employee._id}>
 
@@ -232,7 +255,7 @@ function Employees() {
 
                     </tbody>
 
-                </table>
+                </table></div>
             )}
 
         </div>

@@ -66,7 +66,7 @@ function Notifications() {
     return (
         <div className="notifications-page">
 
-            <h1>Notifications</h1>
+            <h1>Inbox</h1>
 
             <h3>Unread: {unreadCount}</h3>
 
@@ -78,10 +78,12 @@ function Notifications() {
 
             {loading && <p>Loading notifications...</p>}
 
+            {!loading && !error && !notifications.length && <p>You’re all caught up.</p>}
+
             {!loading && notifications.map(notification => (
 
                 <div
-                    className="notification"
+                    className="notification" data-unread={!notification.isRead}
                     key={notification._id}
                 >
 
