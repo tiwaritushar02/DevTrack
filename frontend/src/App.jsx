@@ -18,6 +18,8 @@ import DashboardLayout from "./layouts/DashboardLayout";
 import ProjectTeam from "./pages/ProjectTeam";
 import ProjectIssues from "./pages/ProjectIssues";
 import IssueDetails from "./pages/IssueDetails";
+import Notifications from "./pages/Notifications";
+import ProjectActivity from "./pages/ProjectActivity";
 
 
 function DashboardRedirect() {
@@ -157,6 +159,20 @@ function App() {
                             <Route
                                 path="/projects/:projectId/issues/:issueId"
                                 element={<IssueDetails />}
+                            />
+
+                            {/* Notifications */}
+
+                            <Route
+                                path="/notifications"
+                                element={<Notifications />}
+                            />
+
+                            {/* Project Activity */}
+
+                            <Route
+                                path="/projects/:projectId/activity"
+                                element={<ProjectActivity />}
                             />
 
                         </Route>

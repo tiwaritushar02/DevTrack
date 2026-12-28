@@ -1,35 +1,55 @@
+import { Outlet, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
-function Dashboard() {
+function DashboardLayout() {
 
-    const { user } = useAuth();
-
-    const dashboardTitles = {
-        admin: "Admin Dashboard",
-        manager: "Project Manager Dashboard",
-        developer: "Developer Dashboard",
-        tester: "Tester Dashboard"
-    };
+    const { user, logout } = useAuth();
 
     return (
-        <div>
-            <h1>{dashboardTitles[user.role]}</h1>
-            <h2>Welcome, {user.name}</h2>
+        <div className="dashboard-layout">
 
-            <p>Email: {user.email}</p>
-            <p>Role: {user.role}</p>
+            <aside className="sidebar">
+
+                <h2>DevTrack</h2>
+
+                <nav>
+
+                    <Link to="/dashboard">
+                        Dashboard
+                    </Link>
+
+                    <Link to="/projects">
+                        Projects
+                    </Link>
+
+                    <Link to="/notifications">
+                        Notifications
+                    </Link>
+
+                </nav>
+
+                <button onClick={logout}>
+                    Logout
+                </button>
+
+            </aside>
+
+            <main className="dashboard-main">
+
+                <header>
+
+                    <span>{user.name}</span>
+
+                    <p>{user.role}</p>
+
+                </header>
+
+                <Outlet />
+
+            </main>
+
         </div>
     );
 }
-<Route
-    element={
-        <ProtectedRoute allowedRoles={["admin", "manager"]} />
-    }
->
-    <Route
-        path="/projects/:projectId/team"
-        element={<ProjectTeam />}
-    />
 
-</Route>
-export default Dashboard;
+export default DashboardLayout;

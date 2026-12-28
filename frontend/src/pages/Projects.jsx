@@ -333,7 +333,9 @@ function Projects() {
                             <Link to={`/projects/${project._id}/issues`}>
                                 View Issues
                             </Link>
-
+                            <Link to={`/projects/${project._id}/activity`}>
+                            Progress & Activity
+                            </Link>
                             {canManage && (
 
                                 <div>
