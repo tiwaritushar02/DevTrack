@@ -7,16 +7,39 @@ const organisationRoutes = require("./routes/organisationRoutes");
 const userRoutes = require("./routes/userRoutes");
 const authRoutes = require("./routes/authRoutes");
 const projectRoutes = require("./routes/projectRoutes");
-
+const helmet = require("helmet");
+const { rateLimit } = require("express-rate-limit");
 const app = express();
 const notificationRoutes =
     require("./routes/notificationRoutes");
 
 app.use("/api/notifications", notificationRoutes);
 // Middleware
-app.use(cors());
-app.use(express.json());
+app.disable("x-powered-by");
 
+app.use(helmet());
+
+app.use(cors({
+    origin: process.env.FRONTEND_URL,
+    methods: ["GET", "POST", "PATCH", "DELETE", "PUT"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+}));
+
+app.use(express.json({
+    limit: "1mb"
+}));
+
+const apiLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 300,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        message: "Too many requests. Try again later"
+    }
+});
+
+app.use("/api", apiLimiter);
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/organisations", organisationRoutes);

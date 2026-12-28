@@ -17,6 +17,17 @@ const {
     authenticate
 } = require("../middleware/authMiddleware");
 
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    skipSuccessfulRequests: true,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        message: "Too many failed login attempts"
+    }
+});
+
 const passwordResetLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 10,
@@ -27,7 +38,7 @@ const passwordResetLimiter = rateLimit({
     }
 });
 
-router.post("/login", loginUser);
+router.post("/login", loginLimiter, loginUser);
 
 router.get("/me", authenticate, getMe);
 

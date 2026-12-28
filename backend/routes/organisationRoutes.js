@@ -1,11 +1,28 @@
-const express= require('express');
-const router=express.Router();
-const {createOrganisation, getOrganisations, updateOrganisation, deleteOrganisation}=require("../controllers/organisationController");
+const express = require("express");
 
-// Create a new organisation
-router.post('/', createOrganisation);
-router.get('/', getOrganisations);
-router.patch("/:id", updateOrganisation);
-router.delete("/:id", deleteOrganisation);
+const {
+    getOrganisations,
+    updateOrganisation
+} = require("../controllers/organisationController");
 
-module.exports=router;
+const {
+    authenticate,
+    authorizeRoles
+} = require("../middleware/authMiddleware");
+
+const router = express.Router();
+
+router.get(
+    "/",
+    authenticate,
+    getOrganisations
+);
+
+router.patch(
+    "/:id",
+    authenticate,
+    authorizeRoles("admin"),
+    updateOrganisation
+);
+
+module.exports = router;
