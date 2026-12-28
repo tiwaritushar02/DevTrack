@@ -20,6 +20,10 @@ function DashboardLayout() {
                     <Link to="/projects">
                         Projects
                     </Link>
+
+                    <Link to="/notifications">
+                        Notifications
+                    </Link>
                 </nav>
 
                 <button onClick={logout}>

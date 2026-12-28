@@ -2,18 +2,21 @@ import { useState } from "react";
 import { Navigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
+import "@fontsource/istok-web/700.css";
+import "@fontsource/castoro/400.css";
+import "@fontsource/cairo/400.css";
+import "@fontsource/cairo/600.css";
+
+import "../styles/login.css";
+
 function Login() {
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-
     const [error, setError] = useState("");
     const [submitting, setSubmitting] = useState(false);
 
     const { login, user, loading } = useAuth();
-
-
-    // Handle Login
 
     const handleSubmit = async (e) => {
 
@@ -36,9 +39,6 @@ function Login() {
         }
     };
 
-
-    // Check Existing Session
-
     if (loading) {
         return <p>Checking session...</p>;
     }
@@ -47,49 +47,101 @@ function Login() {
         return <Navigate to="/dashboard" replace />;
     }
 
-
     return (
-        <div className="login-container">
+        <main className="dt-login">
 
-            <h1>DevTrack</h1>
-            <h2>Employee Login</h2>
+            <section className="dt-brand">
 
-            <form onSubmit={handleSubmit}>
+                <div className="dt-brand-content">
 
-                <input
-                    type="email"
-                    placeholder="Enter email"
-                    value={email}
-                    onChange={e => setEmail(e.target.value)}
-                    required
-                />
+                    <h1>DevTrack</h1>
 
-                <input
-                    type="password"
-                    placeholder="Enter password"
-                    value={password}
-                    onChange={e => setPassword(e.target.value)}
-                    required
-                />
+                    <p>Track issues. Collaborate better</p>
 
-                {/* Forgot Password */}
+                </div>
 
-                <Link to="/forgot-password">
-                    Forgot Password?
-                </Link>
+            </section>
 
-                {error && <p>{error}</p>}
+            <section className="dt-login-panel">
 
-                <button
-                    type="submit"
-                    disabled={submitting}
+                <header className="dt-login-header">
+
+                    <h2>Welcome back</h2>
+
+                    <p>Sign in to your workspace.</p>
+
+                </header>
+
+                <form
+                    className="dt-login-form"
+                    onSubmit={handleSubmit}
                 >
-                    {submitting ? "Logging in..." : "Login"}
-                </button>
 
-            </form>
+                    <div className="dt-field">
 
-        </div>
+                        <label htmlFor="email">
+                            Email address
+                        </label>
+
+                        <input
+                            id="email"
+                            type="email"
+                            placeholder="name@company.com"
+                            value={email}
+                            autoComplete="username"
+                            onChange={(e) => setEmail(e.target.value)}
+                            required
+                        />
+
+                    </div>
+
+                    <div className="dt-field dt-password-field">
+
+                        <label htmlFor="password">
+                            Password
+                        </label>
+
+                        <input
+                            id="password"
+                            type="password"
+                            placeholder="Enter the password"
+                            value={password}
+                            autoComplete="current-password"
+                            onChange={(e) => setPassword(e.target.value)}
+                            required
+                        />
+
+                    </div>
+
+                    <div className="dt-forgot">
+
+                        <Link to="/forgot-password">
+                            Forgot password?
+                        </Link>
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        className="dt-sign-in"
+                        disabled={submitting}
+                    >
+
+                        {submitting ? "Signing in..." : "Sign in"}
+
+                    </button>
+
+                    {error && (
+                        <p className="dt-error" role="alert">
+                            {error}
+                        </p>
+                    )}
+
+                </form>
+
+            </section>
+
+        </main>
     );
 }
 

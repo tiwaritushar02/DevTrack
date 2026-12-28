@@ -63,6 +63,9 @@ function App() {
                         element={<Login />}
                     />
 
+                    <Route path="/forgot-password" element={<ForgotPassword />} />
+                    <Route path="/reset-password" element={<ResetPassword />} />
+
                     {/* Authenticated Routes */}
 
                     <Route element={<ProtectedRoute />}>
@@ -175,14 +178,6 @@ function App() {
                                 path="/projects/:projectId/activity"
                                 element={<ProjectActivity />}
                             />
-                              <Route
-                               path="/forgot-password"
-                               element={<ForgotPassword />}
-                               />
-                                  <Route
-                                   path="/reset-password"
-                                   element={<ResetPassword />}
-                                  />
                         </Route>
 
                     </Route>
