@@ -94,5 +94,18 @@ const createUser = async (req, res) => {
         });
     }
 };
+const getUsers = async (req, res) => {
+    try {
+        const users = await User.find({ organisationId: req.user.organisationId }).select("-password"); 
+        return res.status(200).json({
+            message: "Users retrieved successfully",
+            users
+        });
+    } catch (error) {
+        return res.status(500).json({
+            message: "Error retrieving users"
+        });
+    }
+};
 
-module.exports = { createUser };
+module.exports = { createUser, getUsers };
