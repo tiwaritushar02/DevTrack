@@ -36,14 +36,18 @@ const authenticate = async (req, res, next) => {
 
     try {
         const user = await User.findById(decoded.sub)
-            .select("_id name email role organisationId isActive");
+    .select("_id name email role organisationId isActive authVersion");
 
         if (!user || !user.isActive) {
             return res.status(401).json({
                 message: "Invalid or inactive user"
             });
         }
-
+        if ((decoded.ver ?? 0) !== (user.authVersion ?? 0)) {
+    return res.status(401).json({
+        message: "Session expired. Please log in again"
+    });
+}
         req.user = user;
 
         next();

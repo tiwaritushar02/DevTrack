@@ -49,16 +49,17 @@ const loginUser = async (req, res) => {
         }
 
         // Generate JWT
-        const token = jwt.sign(
-            {
-                sub: user._id.toString()
-            },
-            process.env.JWT_SECRET,
-            {
-                algorithm: "HS256",
-                expiresIn: "1h"
-            }
-        );
+       const token = jwt.sign(
+    {
+        sub: user._id.toString(),
+        ver: user.authVersion ?? 0
+    },
+    process.env.JWT_SECRET,
+    {
+        algorithm: "HS256",
+        expiresIn: "1h"
+    }
+);
 
         // Successful response
         return res.status(200).json({

@@ -51,6 +51,25 @@ const userSchema = new monogoose.Schema({
         type: Boolean,
         default: true,
     },
+    resetPasswordTokenHash: {
+    type: String,
+    select: false
+},
+
+resetPasswordExpiresAt: {
+    type: Date,
+    select: false
+},
+
+passwordResetRequestedAt: {
+    type: Date,
+    select: false
+},
+
+authVersion: {
+    type: Number,
+    default: 0
+},
 },
 {
     timestamps: true,

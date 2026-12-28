@@ -34,6 +34,7 @@ const {
 const {
     addProjectMember,
     getProjectMembers,
+    getAvailableMembers,
     removeProjectMember
 } = require("../controllers/projectMemberController");
 
