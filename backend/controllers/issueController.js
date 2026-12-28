@@ -127,15 +127,117 @@ const assignIssue = async (req, res) => {
 };
 const getIssues = async (req, res) => {
     try {
+        const {
+            search = "",
+            status,
+            priority,
+            page = "1",
+            limit = "10",
+            sort = "latest"
+        } = req.query;
 
-        const issues = await Issue.find({
-            projectId: req.project._id,
-            organisationId: req.user.organisationId
-        }).sort({ createdAt: -1 });
+        const pageNumber = Number(page);
+        const limitNumber = Number(limit);
+
+        if (
+            typeof page !== "string" ||
+            typeof limit !== "string" ||
+            !Number.isInteger(pageNumber) ||
+            !Number.isInteger(limitNumber) ||
+            pageNumber < 1 ||
+            pageNumber > 10000 ||
+            limitNumber < 1 ||
+            limitNumber > 50
+        ) {
+            return res.status(400).json({
+                message: "Invalid pagination values"
+            });
+        }
+
+        const filter = {
+            organisationId: req.user.organisationId,
+            projectId: req.project._id
+        };
+
+        // Status filtering
+        if (status !== undefined) {
+            if (![
+                "open", "in_progress", "resolved",
+                "closed", "reopened"
+            ].includes(status)) {
+                return res.status(400).json({
+                    message: "Invalid status"
+                });
+            }
+
+            filter.status = status;
+        }
+
+        // Priority filtering
+        if (priority !== undefined) {
+            if (![
+                "low", "medium", "high", "critical"
+            ].includes(priority)) {
+                return res.status(400).json({
+                    message: "Invalid priority"
+                });
+            }
+
+            filter.priority = priority;
+        }
+
+        // Searching
+        if (
+            typeof search !== "string" ||
+            search.length > 100
+        ) {
+            return res.status(400).json({
+                message: "Invalid search value"
+            });
+        }
+
+        if (search.trim()) {
+            const safeSearch = search.trim().replace(
+                /[.*+?^${}()|[\]\\]/g,
+                "\\$&"
+            );
+
+            filter.$or = [
+                { title: { $regex: safeSearch, $options: "i" } },
+                { description: { $regex: safeSearch, $options: "i" } }
+            ];
+        }
+
+        // Sorting
+        if (!["latest", "oldest"].includes(sort)) {
+            return res.status(400).json({
+                message: "Invalid sort option"
+            });
+        }
+
+        const direction = sort === "oldest" ? 1 : -1;
+
+        // Pagination
+        const skip = (pageNumber - 1) * limitNumber;
+
+        const [issues, totalIssues] = await Promise.all([
+            Issue.find(filter)
+                .sort({ createdAt: direction, _id: direction })
+                .skip(skip)
+                .limit(limitNumber),
+
+            Issue.countDocuments(filter)
+        ]);
 
         return res.status(200).json({
             message: "Issues retrieved successfully",
-            issues
+            issues,
+            pagination: {
+                currentPage: pageNumber,
+                limit: limitNumber,
+                totalIssues,
+                totalPages: Math.ceil(totalIssues / limitNumber)
+            }
         });
 
     } catch (error) {

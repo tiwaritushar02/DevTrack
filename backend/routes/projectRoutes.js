@@ -18,7 +18,18 @@ const {
     assignIssue,
     getIssues
 } = require("../controllers/issueController");
+const {
+    addComment,
+    getComments
+} = require("../controllers/commentController");
+const { uploadScreenshot } =
+    require("../middleware/uploadMiddleware");
 
+const {
+    addAttachment,
+    getAttachments,
+    getAttachmentImage
+} = require("../controllers/attachmentController");
 router.post(
     "/",
     authenticate,
@@ -84,6 +95,40 @@ router.get(
     authenticate,
     authorizeProjectAccess,
     getIssues
+);
+router.post(
+    "/:projectId/issues/:issueId/comments",
+    authenticate,
+    authorizeProjectAccess,
+    addComment
+);
+
+router.get(
+    "/:projectId/issues/:issueId/comments",
+    authenticate,
+    authorizeProjectAccess,
+    getComments
+);
+router.post(
+    "/:projectId/issues/:issueId/attachments",
+    authenticate,
+    authorizeProjectAccess,
+    uploadScreenshot,
+    addAttachment
+);
+
+router.get(
+    "/:projectId/issues/:issueId/attachments",
+    authenticate,
+    authorizeProjectAccess,
+    getAttachments
+);
+
+router.get(
+    "/:projectId/issues/:issueId/attachments/:attachmentId",
+    authenticate,
+    authorizeProjectAccess,
+    getAttachmentImage
 );
 
 module.exports = router;
