@@ -16,6 +16,10 @@ function DashboardLayout() {
                     <Link to="/dashboard">
                         Dashboard
                     </Link>
+
+                    <Link to="/projects">
+                        Projects
+                    </Link>
                 </nav>
 
                 <button onClick={logout}>
@@ -38,5 +42,5 @@ function DashboardLayout() {
         </div>
     );
 }
-<Link to="/projects">Projects</Link>
+
 export default DashboardLayout;

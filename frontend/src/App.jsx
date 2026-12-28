@@ -16,6 +16,7 @@ import Projects from "./pages/Projects";
 import ProtectedRoute from "./components/ProtectedRoute";
 import DashboardLayout from "./layouts/DashboardLayout";
 import ProjectTeam from "./pages/ProjectTeam";
+import ProjectIssues from "./pages/ProjectIssues";
 
 function DashboardRedirect() {
 

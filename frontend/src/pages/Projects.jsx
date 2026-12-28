@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../context/AuthContext";
 import { apiRequest } from "../services/api";
 import { Link } from "react-router-dom";
+
 const initialForm = {
     name: "",
     description: "",
@@ -36,6 +37,7 @@ function Projects() {
         setError("");
 
         try {
+
             const data = await apiRequest("/projects", {
                 token
             });
@@ -82,6 +84,16 @@ function Projects() {
             ...previous,
             [name]: value
         }));
+    };
+
+
+    // Reset Form
+
+    const resetForm = () => {
+
+        setFormData(initialForm);
+        setEditingId(null);
+        setShowForm(false);
     };
 
 
@@ -183,16 +195,6 @@ function Projects() {
         } finally {
             setSubmitting(false);
         }
-    };
-
-
-    // Reset Form
-
-    const resetForm = () => {
-
-        setFormData(initialForm);
-        setEditingId(null);
-        setShowForm(false);
     };
 
 
@@ -307,11 +309,12 @@ function Projects() {
 
             {loading && <p>Loading projects...</p>}
 
-            {!loading && !projects.length && (
+            {!loading && !error && !projects.length && (
                 <p>No projects available.</p>
             )}
 
             {!loading && (
+
                 <div className="project-list">
 
                     {projects.map(project => (
@@ -322,8 +325,14 @@ function Projects() {
                         >
 
                             <h2>{project.name}</h2>
+
                             <p>{project.description}</p>
+
                             <p>Status: {project.status}</p>
+
+                            <Link to={`/projects/${project._id}/issues`}>
+                                View Issues
+                            </Link>
 
                             {canManage && (
 
