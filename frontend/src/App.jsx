@@ -17,6 +17,8 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import DashboardLayout from "./layouts/DashboardLayout";
 import ProjectTeam from "./pages/ProjectTeam";
 import ProjectIssues from "./pages/ProjectIssues";
+import IssueDetails from "./pages/IssueDetails";
+
 
 function DashboardRedirect() {
 
@@ -129,9 +131,39 @@ function App() {
                                 />
                             </Route>
 
+                            {/* Projects */}
+
+                            <Route
+                                path="/projects"
+                                element={<Projects />}
+                            />
+
+                            {/* Project Team */}
+
+                            <Route
+                                path="/projects/:projectId/team"
+                                element={<ProjectTeam />}
+                            />
+
+                            {/* Project Issues */}
+
+                            <Route
+                                path="/projects/:projectId/issues"
+                                element={<ProjectIssues />}
+                            />
+
+                            {/* Issue Details */}
+
+                            <Route
+                                path="/projects/:projectId/issues/:issueId"
+                                element={<IssueDetails />}
+                            />
+
                         </Route>
 
                     </Route>
+
+                    {/* Fallback Route */}
 
                     <Route
                         path="*"

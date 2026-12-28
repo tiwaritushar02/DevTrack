@@ -430,11 +430,42 @@ const updateIssueStatus = async (req, res) => {
         });
     }
 };
+const getIssueById = async (req, res) => {
+    try {
 
+        const { issueId } = req.params;
+
+        if (!mongoose.isValidObjectId(issueId)) {
+            return res.status(400).json({
+                message: "Invalid issue ID"
+            });
+        }
+
+        const issue = await Issue.findOne({
+            _id: issueId,
+            projectId: req.project._id,
+            organisationId: req.user.organisationId
+        });
+
+        if (!issue) {
+            return res.status(404).json({
+                message: "Issue not found"
+            });
+        }
+
+        return res.status(200).json({ issue });
+
+    } catch (error) {
+        return res.status(500).json({
+            message: "Error fetching issue"
+        });
+    }
+};
 
 module.exports = {
     createIssue,
     assignIssue,
     getIssues,
+    getIssueById,
     updateIssueStatus
 };

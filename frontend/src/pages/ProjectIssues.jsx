@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
-
+import { useParams, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { apiRequest } from "../services/api";
 
@@ -269,7 +268,9 @@ function ProjectIssues() {
                     maxLength={100}
                 />
 
-                <button type="submit">Search</button>
+                <button type="submit">
+                    Search
+                </button>
 
             </form>
 
@@ -319,6 +320,9 @@ function ProjectIssues() {
                 <option value="oldest">Oldest First</option>
             </select>
 
+
+            {/* Clear Filters */}
+
             <button onClick={() => {
                 setSearchInput("");
                 setFilters({ ...initialFilters });
@@ -339,14 +343,26 @@ function ProjectIssues() {
 
             {!loading && issues.map(issue => (
 
-                <div className="issue-card" key={issue._id}>
+                <div
+                    className="issue-card"
+                    key={issue._id}
+                >
 
                     <h3>{issue.title}</h3>
 
                     <p>{issue.description}</p>
+
                     <p>Type: {issue.issueType}</p>
+
                     <p>Priority: {issue.priority}</p>
+
                     <p>Status: {issue.status}</p>
+
+                    {/* View Issue Details */}
+
+                    <Link to={`/projects/${projectId}/issues/${issue._id}`}>
+                        View Details
+                    </Link>
 
                 </div>
 
