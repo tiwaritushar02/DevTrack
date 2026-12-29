@@ -75,4 +75,6 @@ issueSchema.index(
     { name: "pending_audit_events", partialFilterExpression: { "pendingEvents.0": { $exists: true } } }
 );
 
+issueSchema.index({ organisationId: 1, projectId: 1, createdAt: 1 });
+
 module.exports = mongoose.model("Issue", issueSchema);

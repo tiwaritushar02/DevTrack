@@ -42,8 +42,8 @@ async function publish(Model, id, event) {
     }
 }
 
-async function flushEvents(scope) {
-    for (const Model of [Issue, Comment, Attachment]) {
+async function flushEvents(scope, models = [Issue, Comment, Attachment]) {
+    for (const Model of models) {
         const { issueId, ...filter } = scope;
         if (issueId) filter[Model === Issue ? "_id" : "issueId"] = issueId;
         const rows = Model.find({ ...filter, "pendingEvents.0": { $exists: true } })

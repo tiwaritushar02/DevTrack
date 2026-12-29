@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import ProjectBoard from "./pages/ProjectBoard";
 import {
     BrowserRouter,
@@ -26,6 +27,8 @@ import ResetPassword from "./pages/ResetPassword";
 import Employees from "./pages/Employees";
 import RecoveryLayout from "./layouts/RecoveryLayout";
 import Dashboard from "./pages/Dashboard";
+
+const ProjectAnalytics = lazy(() => import("./pages/ProjectAnalytics"));
 
 function DashboardRedirect() {
 
@@ -170,6 +173,12 @@ function App() {
                             />
 
                             <Route path="/projects/:projectId/board" element={<ProjectBoard />} />
+
+                            <Route path="/projects/:projectId/analytics" element={
+                                <Suspense fallback={<p role="status">Loading analytics…</p>}>
+                                    <ProjectAnalytics />
+                                </Suspense>
+                            } />
 
                             {/* Issue Details */}
 

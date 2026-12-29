@@ -111,6 +111,8 @@ async function test() {
             request, base, path, admin: a, outsider: b, staff, password
         });
 
+        await require("./checkAnalytics")({ request, admin: a, outsider: b, staff });
+
         const race = ["First", "Second"].map(organisationName =>
             fetch(base + "/auth/register", { method: "POST", headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ ...signup, organisationName, email: "race@example.test" }) }));

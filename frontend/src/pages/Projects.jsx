@@ -357,6 +357,7 @@ function Projects() {
                                 View Issues
                             </Link>
                             {canManage && <Link to={`/projects/${project._id}/team`}>Team</Link>}
+                            <Link to={`/projects/${project._id}/analytics`}>Analytics</Link>
                             <Link to={`/projects/${project._id}/activity`}>
                             Progress & Activity
                             </Link>

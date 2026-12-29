@@ -76,6 +76,10 @@ const {
 } = require("../controllers/activityController");
 
 
+const { getAnalytics } = require("../controllers/analyticsController");
+
+router.get("/:projectId/analytics", authenticate, authorizeProjectAccess, getAnalytics);
+
 // Project Routes
 
 router.post(

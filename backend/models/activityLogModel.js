@@ -59,6 +59,8 @@ activityLogSchema.index({
     organisationId: 1, projectId: 1, issueId: 1, createdAt: -1, _id: -1
 });
 
+activityLogSchema.index({ organisationId: 1, projectId: 1, action: 1, createdAt: 1, issueId: 1 });
+
 module.exports = mongoose.model(
     "ActivityLog", activityLogSchema
 );

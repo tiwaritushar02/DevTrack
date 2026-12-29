@@ -118,6 +118,38 @@ test("project board persists drops, rolls back failures and isolates organisatio
         await expect(history).toContainText("Created “Fix export”");
         await history.getByRole("button", { name: "Newer" }).click();
         await expect(history).toContainText("Latest note");
+        let failReport = true;
+        await page.route("**/api/projects/*/analytics*", async route => {
+            if (failReport) {
+                return route.fulfill({ status: 500, json: { message: "Report unavailable" } });
+            }
+            return route.fallback();
+        });
+        await page.getByRole("link", { name: "Analytics" }).click();
+        await expect(page.getByRole("alert")).toContainText("Report unavailable");
+        failReport = false;
+        await page.getByRole("button", { name: "Retry" }).click();
+        await expect(page.locator(".pa-stats")).toContainText("In progress");
+        await expect(page.locator(".pa-table")).toContainText("Morgan");
+        await expect(page.locator(".pa .recharts-wrapper")).toHaveCount(3);
+        await page.getByRole("button", { name: "Monthly" }).click();
+        await expect(page.getByRole("button", { name: "Monthly" })).toHaveAttribute("aria-pressed", "true");
+        await page.setViewportSize({ width: 375, height: 812 });
+        await expect.poll(() => page.locator(".pa .recharts-surface").first()
+            .evaluate(svg => svg.getBoundingClientRect().width)).toBeLessThan(345);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+        await page.getByLabel("To", { exact: true }).fill("2000-01-01");
+        await page.getByRole("button", { name: "Apply" }).click();
+        await expect(page.getByText(/No issues created or resolved/)).toBeVisible();
+        await page.getByRole("button", { name: "All time" }).click();
+        await expect(page.locator(".pa-table")).toContainText("Morgan");
+        const another = (await api("/projects", admin, { name: "Second project", managerId: manager._id })).project;
+        await api("/projects/" + another._id + "/members", admin, { userId: dev._id });
+        await page.reload();
+        await page.getByRole("combobox", { name: "Project" }).selectOption(another._id);
+        await expect(page.getByText(/No issues created or resolved/)).toBeVisible();
+        await page.getByRole("combobox", { name: "Project" }).selectOption(path.split("/").pop());
+        await expect(page.locator(".pa-table")).toContainText("Morgan");
     } finally {
         server.close();
         await mongoose.connection.dropDatabase();

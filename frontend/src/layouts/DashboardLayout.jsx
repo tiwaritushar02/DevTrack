@@ -55,6 +55,7 @@ export default function DashboardLayout() {
                         <NavLink to={project + "/issues"}>Issues</NavLink>
                         <NavLink to={project + "/board"}>Kanban Board</NavLink>
                         {canManage && <NavLink to={project + "/team"}>Team</NavLink>}
+                        <NavLink to={project + "/analytics"}>Analytics</NavLink>
                         <NavLink to={project + "/activity"}>Activity</NavLink>
                     </nav>}
                     <Outlet context={inbox} />
