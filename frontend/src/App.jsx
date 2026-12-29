@@ -11,6 +11,7 @@ import {
 } from "./context/AuthContext";
 
 import Login from "./pages/Login";
+import Register from "./pages/Register";
 import Projects from "./pages/Projects";
 import ProtectedRoute from "./components/ProtectedRoute";
 import DashboardLayout from "./layouts/DashboardLayout";
@@ -66,6 +67,7 @@ function App() {
                     />
 
                     <Route element={<RecoveryLayout />}>
+                        <Route path="/register" element={<Register />} />
                         <Route path="/forgot-password" element={<ForgotPassword />} />
                         <Route path="/reset-password" element={<ResetPassword />} />
                     </Route>

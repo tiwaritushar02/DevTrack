@@ -248,3 +248,13 @@ body:has(.dt-login) {
         width: 100%;
     }
 }
+.dt-register-link {
+    display: inline-block;
+    color: #0759ad;
+    font-size: 18px;
+    margin-top: 8px;
+}
+
+.dt-login .dt-register form { gap: 14px; margin: 22px 0 0; }
+.dt-login .dt-register input { padding: 12px 16px; font-size: 16px; }
+.dt-login-panel:has(.dt-register) { padding-block: 32px; }

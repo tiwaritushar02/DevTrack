@@ -1,23 +1,7 @@
 const Organisation = require('../models/organisationModel');
 
-// Create a new organisation
-const createOrganisation = async (req, res) => {
-    try {
-        const {name, description, logo}= req.body;
-        const organisation = await Organisation.create({name, description, logo});
-    res.status(201).json({
-    message: "Organisation created successfully",
-    organisation
-    });
-} catch (error) {
-    res.status(500).json({
-        message: "Error creating organisation",
-        error: error.message
-    });
-}
-};
+const { validName } = require("../utils/accountValidation");
 
-// get all organisations
 const getOrganisations = async (req, res) => {
 
     try {
@@ -77,6 +61,17 @@ const updateOrganisation = async (req, res) => {
             });
         }
 
+        if (updates.name !== undefined) {
+            if (!validName(updates.name)) {
+                return res.status(400).json({ message: "Invalid organisation name" });
+            }
+            updates.name = updates.name.trim();
+            if (await Organisation.nameTaken(updates.name, req.user.organisationId)) {
+                return res.status(409).json({ message: "Organisation name already in use" });
+            }
+            updates.nameKey = updates.name.toLowerCase();
+        }
+
         const organisation = await Organisation.findOneAndUpdate(
             {
                 _id: req.user.organisationId
@@ -103,6 +98,9 @@ const updateOrganisation = async (req, res) => {
 
     } catch (error) {
 
+        if (error.code === 11000) {
+            return res.status(409).json({ message: "Organisation name already in use" });
+        }
         if (error.name === "ValidationError") {
             return res.status(400).json({
                 message: "Invalid organisation details"
@@ -114,22 +112,5 @@ const updateOrganisation = async (req, res) => {
         });
     }
 };
-const deleteOrganisation = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const organisation = await Organisation.findByIdAndDelete(id);
-        if (!organisation) {
-            return res.status(404).json({
-                message: "Organisation not found"
-            });
-        }
-        res.status(200).json({
-            message: "Organisation deleted successfully"
-        });
-    } catch (error) {
-        res.status(error.name === "CastError" ? 400 : 500).json({
-            message: "Error deleting organisation"
-        });
-    }
-};
-module.exports={createOrganisation, getOrganisations, updateOrganisation, deleteOrganisation};
+
+module.exports = { getOrganisations, updateOrganisation };

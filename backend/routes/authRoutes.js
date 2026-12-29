@@ -38,6 +38,15 @@ const passwordResetLimiter = rateLimit({
     }
 });
 
+const register = require("../controllers/registrationController");
+router.post("/register", rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { message: "Too many registration attempts. Try again in 15 minutes." }
+}), register);
+
 router.post("/login", loginLimiter, loginUser);
 
 router.get("/me", authenticate, getMe);

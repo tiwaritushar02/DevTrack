@@ -38,7 +38,7 @@ const authenticate = async (req, res, next) => {
         const user = await User.findById(decoded.sub)
     .select("_id name email role organisationId isActive authVersion");
 
-        if (!user || !user.isActive) {
+        if (!user || !user.isActive || !mongoose.isObjectIdOrHexString(user.organisationId)) {
             return res.status(401).json({
                 message: "Invalid or inactive user"
             });

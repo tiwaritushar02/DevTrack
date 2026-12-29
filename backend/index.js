@@ -28,6 +28,15 @@ app.use(express.json({
     limit: "1mb"
 }));
 
+app.use((error, req, res, next) => {
+    if (error.type === "entity.parse.failed" || error.type === "entity.too.large") {
+        return res.status(error.status).json({
+            message: error.status === 413 ? "Request too large" : "Invalid JSON request"
+        });
+    }
+    next(error);
+});
+
 const apiLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 300,

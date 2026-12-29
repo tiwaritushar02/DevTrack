@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate, Link } from "react-router-dom";
+import { Navigate, Link, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 import "@fontsource/istok-web/700.css";
@@ -11,6 +11,7 @@ import "../styles/login.css";
 
 function Login() {
 
+    const { state } = useLocation();
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
@@ -68,7 +69,8 @@ function Login() {
 
                     <h2>Welcome back</h2>
 
-                    <p>Sign in to your workspace.</p>
+                    <p role="status">{state?.registered ? "Workspace created. Log in to continue." : "Sign in to your workspace."}</p>
+                    <Link className="dt-register-link" to="/register">Create a Workspace</Link>
 
                 </header>
 

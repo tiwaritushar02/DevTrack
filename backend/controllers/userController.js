@@ -1,31 +1,14 @@
+const { validName, validEmail, validPassword } = require("../utils/accountValidation");
 const mongoose = require("mongoose");
 const User = require('../models/userModel');
 const Organisation = require('../models/organisationModel');
 const { hashPassword } = require('../utils/password');
 const createUser = async (req, res) => {
     try {
-const {
-    name,
-    email,
-    password,
-    role
-} = req.body || {};
-
-const organisationId = req.user.organisationId;
-        if (!name || !email || !password || !role || !organisationId) {
-            return res.status(400).json({
-                message: "All required fields must be provided"
-            });
-        }
-
-        if (
-            typeof password !== "string" ||
-            password.length < 8 ||
-            Buffer.byteLength(password, "utf8") > 72
-        ) {
-            return res.status(400).json({
-                message: "Invalid password length"
-            });
+        const { name, email, password, role } = req.body || {};
+        const organisationId = req.user.organisationId;
+        if (!validName(name) || !validEmail(email) || !validPassword(password)) {
+            return res.status(400).json({ message: "Invalid employee name, email or password" });
         }
 
         if (!["manager", "developer", "tester"].includes(role)) {
