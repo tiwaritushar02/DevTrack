@@ -20,7 +20,7 @@ test("Invalid credentials are rejected", async ({ page }) => {
         .fill("WrongPassword123");
 
     await page.getByRole("button", {
-        name: "Sign in",
+        name: "Log in",
         exact: true
     }).click();
 
@@ -48,7 +48,7 @@ test("Admin can login and restore session", async ({ page }) => {
         .fill(password);
 
     await page.getByRole("button", {
-        name: "Sign in",
+        name: "Log in",
         exact: true
     }).click();
 

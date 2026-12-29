@@ -127,7 +127,7 @@ function Login() {
                         disabled={submitting}
                     >
 
-                        {submitting ? "Signing in..." : "Sign in"}
+                        {submitting ? "Logging in..." : "Log in"}
 
                     </button>
 

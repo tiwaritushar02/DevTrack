@@ -5,7 +5,7 @@ test("Admin can navigate the workspace on desktop and mobile", async ({ page }) 
     await page.goto("/login");
     await page.getByLabel("Email address").fill("admin@devtrack.test");
     await page.getByLabel("Password", { exact: true }).fill(process.env.DEVTRACK_ADMIN_PASSWORD);
-    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.getByRole("button", { name: "Log in" }).click();
     await expect(page.getByText("Total Employees")).toBeVisible();
     const workspace = page.getByRole("navigation", { name: "Workspace" });
     const checkWidth = async () => {

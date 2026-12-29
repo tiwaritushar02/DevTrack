@@ -19,7 +19,7 @@ const {
 
 const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    limit: 10,
+    limit: 50,
     skipSuccessfulRequests: true,
     standardHeaders: true,
     legacyHeaders: false,
