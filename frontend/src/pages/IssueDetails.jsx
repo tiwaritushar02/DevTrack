@@ -1,3 +1,4 @@
+import { allowedMoves } from "../services/issueStatus";
 import { useState, useEffect, useCallback } from "react";
 import { useParams } from "react-router-dom";
 
@@ -175,31 +176,7 @@ function IssueDetails() {
     }
 
 
-    // Determine Allowed Status Transitions
-
-    const developerTransitions = {
-        open: ["in_progress"],
-        in_progress: ["resolved"],
-        reopened: ["in_progress"]
-    };
-
-    let allowedStatuses = [];
-
-    if (
-        user.role === "developer" &&
-        issue.assignedTo === user._id
-    ) {
-        allowedStatuses =
-            developerTransitions[issue.status] || [];
-    }
-
-    if (
-        user.role === "tester" &&
-        issue.status === "resolved"
-    ) {
-        allowedStatuses = ["closed", "reopened"];
-    }
-
+    const allowedStatuses = allowedMoves(issue, user);
     const isArchived = project.status === "archived";
 
 

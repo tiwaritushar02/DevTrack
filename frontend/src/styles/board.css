@@ -1,0 +1,54 @@
+.kb-columns {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(205px, 1fr));
+    gap: 12px;
+    overflow-x: auto;
+    padding: 4px 2px 16px;
+}
+.kb-column {
+    --accent: #73829a;
+    min-height: 360px;
+    background: #e8eef6;
+    padding: 14px 10px;
+    border-radius: 14px;
+    border: 1px solid transparent;
+}
+.kb-column[data-status=in_progress] { --accent: #206adb }
+.kb-column[data-status=resolved] { --accent: #7957cb }
+.kb-column[data-status=closed] { --accent: #098761 }
+.kb-column[data-status=reopened] { --accent: #c06219 }
+.kb-column.target { border: 1px dashed var(--blue) }
+.kb-column.over { background: #d4e6ff; border-style: solid }
+.dt-main .kb-column h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 2px 4px 16px;
+    font-size: 15px;
+}
+.kb-column h2::before { content: ""; background: var(--accent); width: 9px; height: 9px; border-radius: 50% }
+.kb-column h2 span { margin-left: auto; background: white; padding: 3px 8px; border-radius: 12px; font-size: 12px }
+.kb-column > p { text-align: center; font-size: 14px; padding: 24px 0 }
+.kb-card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    box-shadow: 0 2px 4px #142c5309;
+    margin-bottom: 10px;
+    padding: 14px;
+    display: grid;
+    gap: 14px;
+    font-size: 14px;
+    line-height: 1.45;
+}
+.kb-card:has(header svg) { cursor: grab }
+.kb-card header { touch-action: none; text-transform: capitalize }
+.kb-card header, .kb-card footer { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted) }
+.kb-card header strong { margin-left: auto; border-radius: 6px; padding: 2px 6px; color: #15568b; background: #e3f1ff }
+.kb-card [data-priority=low] { background: #def7ee; color: #08654f }
+.kb-card [data-priority=high] { background: #fff0d6; color: #944807 }
+.kb-card [data-priority=critical] { background: #ffe4e8; color: #ad243b }
+.dt-main .kb-card a { color: var(--ink); font-weight: 700 }
+.dt-main .kb-card select { width: 100%; min-width: 0; font-size: 13px; padding: 7px; cursor: pointer }
+.kb-card[data-dragging=true] { opacity: .35 }
+.kb-preview { box-shadow: 0 8px 20px #162d552e; border-color: var(--blue); font-weight: 700 }

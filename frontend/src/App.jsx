@@ -1,3 +1,4 @@
+import ProjectBoard from "./pages/ProjectBoard";
 import {
     BrowserRouter,
     Routes,
@@ -167,6 +168,8 @@ function App() {
                                 path="/projects/:projectId/issues"
                                 element={<ProjectIssues />}
                             />
+
+                            <Route path="/projects/:projectId/board" element={<ProjectBoard />} />
 
                             {/* Issue Details */}
 

@@ -47,6 +47,7 @@ export default function DashboardLayout() {
                     {projectId && <nav className="dt-tabs" aria-label="Project">
                         <Link to="/projects">All projects</Link>
                         <NavLink to={project + "/issues"}>Issues</NavLink>
+                        <NavLink to={project + "/board"}>Kanban Board</NavLink>
                         {canManage && <NavLink to={project + "/team"}>Team</NavLink>}
                         <NavLink to={project + "/activity"}>Activity</NavLink>
                     </nav>}

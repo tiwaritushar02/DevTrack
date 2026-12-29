@@ -272,16 +272,22 @@ const getIssues = async (req, res) => {
 
         const skip = (pageNumber - 1) * limitNumber;
 
+        const query = Issue.find(filter)
+            .sort({ createdAt: direction, _id: direction })
+            .skip(skip)
+            .limit(limitNumber);
+
+        if (req.query.view === "board") {
+            query.select("title priority issueType status assignedTo")
+                .populate({
+                    path: "assignedTo",
+                    select: "name",
+                    match: { organisationId: req.user.organisationId, role: "developer" }
+                });
+        }
+
         const [issues, totalIssues] = await Promise.all([
-
-            Issue.find(filter)
-                .sort({
-                    createdAt: direction,
-                    _id: direction
-                })
-                .skip(skip)
-                .limit(limitNumber),
-
+            query,
             Issue.countDocuments(filter)
 
         ]);

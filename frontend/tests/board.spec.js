@@ -1,0 +1,113 @@
+import { test, expect } from "@playwright/test";
+import { createRequire } from "node:module";
+import { randomUUID } from "node:crypto";
+
+const backend = createRequire(new URL("../../backend/package.json", import.meta.url));
+const port = Number(process.env.TEST_MONGO_PORT);
+
+test("project board persists drops, rolls back failures and isolates organisations", async ({ page, request }) => {
+    test.skip(!port, "Set TEST_MONGO_PORT to a disposable local mongod port");
+    process.env.JWT_SECRET = randomUUID();
+    const mongoose = backend("mongoose");
+    const express = backend("express");
+    const app = express();
+    app.use(express.json());
+    for (const route of ["auth", "user", "project"]) {
+        app.use("/api/" + route + (route === "auth" ? "" : "s"), backend("./routes/" + route + "Routes"));
+    }
+    await mongoose.connect(`mongodb://127.0.0.1:${port}/board_test_${randomUUID()}`);
+    const server = app.listen(0, "127.0.0.1");
+    await new Promise(resolve => server.once("listening", resolve));
+    const origin = "http://127.0.0.1:" + server.address().port;
+    async function api(path, token, data, method = "POST", expected = 201) {
+        const res = await request.fetch(origin + "/api" + path, {
+            method, data, headers: { Authorization: "Bearer " + token }
+        });
+        expect(res.status(), path).toBe(expected);
+        return res.json();
+    }
+    try {
+        const password = randomUUID();
+        const login = async email => (await api("/auth/login", null, { email, password }, "POST", 200)).token;
+        async function register(organisationName) {
+            const email = organisationName + "@example.test";
+            await api("/auth/register", null, { organisationName, adminName: "Admin", email, password, confirmPassword: password });
+            return login(email);
+        }
+        const admin = await register("Primary");
+        const outsider = await register("Other");
+        const employee = async (name, role) => (await api("/users", admin, {
+            name, role, email: name + "@example.test", password
+        })).user;
+        const manager = await employee("Sam", "manager");
+        const dev = await employee("Morgan", "developer");
+        const other = await employee("Alex", "developer");
+        const tester = await employee("Riley", "tester");
+        const token = await login(dev.email);
+        const path = "/projects/" + (await api("/projects", admin, { name: "Test", managerId: manager._id })).project._id;
+        for (const user of [dev, other, tester]) await api(path + "/members", admin, { userId: user._id });
+        const issue = (await api(path + "/issues", admin, { title: "Fix export", priority: "high" })).issue;
+        const item = path + "/issues/" + issue._id;
+        await api(item + "/assign", admin, { assignedTo: dev._id }, "PATCH", 200);
+        const patch = (actor, status, code) => api(item + "/status", actor, { status }, "PATCH", code);
+        await api(path + "/issues?view=board", outsider, undefined, "GET", 404);
+        const foreignEmail = "foreign@example.test";
+        await api("/users", outsider, { name: "Taylor", role: "developer", email: foreignEmail, password });
+        await patch(await login(foreignEmail), "in_progress", 404);
+        await patch(outsider, "in_progress", 403);
+        await patch(admin, "in_progress", 403);
+        await patch(await login(other.email), "in_progress", 403);
+        await patch(token, "closed", 400);
+        await patch(await login(tester.email), "closed", 400);
+
+        await page.addInitScript(value => sessionStorage.setItem("devtrack_token", value), token);
+        let fail = false;
+        const conflict = Promise.withResolvers();
+        await page.route("**/api/**", async route => {
+            const url = new URL(route.request().url());
+            if (fail && url.pathname.endsWith("/status")) {
+                await conflict.promise;
+                await route.fulfill({ status: 409, json: { message: "Simulated conflict" } });
+                return;
+            }
+            const response = await route.fetch({ url: origin + url.pathname + url.search });
+            await route.fulfill({ response });
+        });
+        await page.setViewportSize({ width: 1600, height: 920 });
+        await page.goto(path + "/board");
+        const column = id => page.locator(`[data-status="${id}"]`);
+        const card = page.locator(".kb-column article");
+        await expect(card).toContainText("Morgan");
+        await expect(card).toContainText("high");
+        await expect(card).toContainText("bug");
+        async function drag(status) {
+            const source = await card.locator("header").boundingBox();
+            const target = await column(status).boundingBox();
+            await page.mouse.move(source.x + 12, source.y + 6);
+            await page.mouse.down();
+            await page.mouse.move(source.x + 24, source.y + 6);
+            await page.mouse.move(target.x + 50, target.y + 80, { steps: 15 });
+            await page.mouse.up();
+        }
+        await drag("closed");
+        await expect(page.getByRole("alert")).toContainText("Cannot move");
+        await expect(column("open")).toContainText("Fix export");
+        await drag("in_progress");
+        await expect(column("in_progress")).toContainText("Fix export");
+        await expect(card.locator("select")).toBeVisible();
+        await page.reload();
+        await expect(column("in_progress")).toContainText("Fix export");
+        fail = true;
+        await drag("resolved");
+        await expect(column("resolved")).toContainText("Saving");
+        conflict.resolve();
+        await expect(page.getByRole("alert")).toContainText("Simulated conflict");
+        await expect(column("in_progress")).toContainText("Fix export");
+        await page.getByRole("link", { name: "Issues", exact: true }).click();
+        await expect(page.getByText("Fix export", { exact: true })).toBeVisible();
+    } finally {
+        server.close();
+        await mongoose.connection.dropDatabase();
+        await mongoose.disconnect();
+    }
+});
