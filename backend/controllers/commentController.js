@@ -1,3 +1,4 @@
+const { createWithEvent } = require("../utils/issueEvents");
 const mongoose = require("mongoose");
 const Comment = require("../models/commentModel");
 const Issue = require("../models/issueModel");
@@ -41,13 +42,13 @@ const addComment = async (req, res) => {
             });
         }
 
-        const comment = await Comment.create({
+        const comment = await createWithEvent(req, Comment, {
             organisationId: req.user.organisationId,
             projectId: req.project._id,
             issueId,
             authorId: req.user._id,
             content
-        });
+        }, "comment_added", "Added a comment", doc => ({ commentId: doc._id, content: doc.content }));
 
         return res.status(201).json({
             message: "Comment added successfully",

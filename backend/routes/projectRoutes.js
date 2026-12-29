@@ -46,7 +46,8 @@ const {
     assignIssue,
     getIssues,
     getIssueById,
-    updateIssueStatus
+    updateIssueStatus,
+    updateIssuePriority
 } = require("../controllers/issueController");
 
 
@@ -70,7 +71,8 @@ const {
 // Activity Controller
 
 const {
-    getProjectActivity
+    getProjectActivity,
+    getIssueActivity
 } = require("../controllers/activityController");
 
 
@@ -176,6 +178,21 @@ router.patch(
     updateIssueStatus
 );
 
+
+router.patch(
+    "/:projectId/issues/:issueId/priority",
+    authenticate,
+    authorizeRoles("admin", "manager"),
+    authorizeProjectAccess,
+    updateIssuePriority
+);
+
+router.get(
+    "/:projectId/issues/:issueId/activity",
+    authenticate,
+    authorizeProjectAccess,
+    getIssueActivity
+);
 
 // Comment Routes
 

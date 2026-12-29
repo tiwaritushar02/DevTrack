@@ -16,7 +16,7 @@ const activityLogSchema = new mongoose.Schema({
 
     issueId: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "Issue"
+        ref: "Issue", required: true
     },
 
     actorId: {
@@ -30,10 +30,17 @@ const activityLogSchema = new mongoose.Schema({
         enum: [
             "issue_created",
             "issue_assigned",
-            "issue_status_changed"
+            "issue_status_changed",
+            "issue_reassigned",
+            "issue_priority_changed",
+            "comment_added",
+            "attachment_added"
         ],
         required: true
     },
+
+    previousValue: { type: mongoose.Schema.Types.Mixed, default: null },
+    newValue: { type: mongoose.Schema.Types.Mixed, default: null },
 
     message: {
         type: String,
@@ -46,6 +53,10 @@ activityLogSchema.index({
     organisationId: 1,
     projectId: 1,
     createdAt: -1
+});
+
+activityLogSchema.index({
+    organisationId: 1, projectId: 1, issueId: 1, createdAt: -1, _id: -1
 });
 
 module.exports = mongoose.model(

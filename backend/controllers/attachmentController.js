@@ -1,3 +1,4 @@
+const { createWithEvent } = require("../utils/issueEvents");
 const mongoose = require("mongoose");
 const sharp = require("sharp");
 const Attachment = require("../models/attachmentModel");
@@ -66,7 +67,7 @@ const addAttachment = async (req, res) => {
             });
         }
 
-        const attachment = await Attachment.create({
+        const attachment = await createWithEvent(req, Attachment, {
             organisationId: req.user.organisationId,
             projectId: req.project._id,
             issueId,
@@ -74,7 +75,7 @@ const addAttachment = async (req, res) => {
             originalName: req.file.originalname,
             data: imageBuffer,
             size: imageBuffer.length
-        });
+        }, "attachment_added", "Attached a screenshot", doc => ({ attachmentId: doc._id, name: doc.originalName, size: doc.size }));
 
         return res.status(201).json({
             message: "Screenshot uploaded successfully",

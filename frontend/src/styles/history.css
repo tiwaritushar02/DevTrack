@@ -1,0 +1,24 @@
+.issue-history {
+    background: white;
+    padding: clamp(16px, 2vw, 26px);
+    margin: 20px 0;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+}
+.issue-history ol { list-style: none; padding: 0; margin: 0 0 0 6px }
+.issue-history li { position: relative; padding: 0 0 14px 22px; border-left: 2px solid var(--line) }
+.issue-history li:last-child { border-color: transparent; padding-bottom: 0 }
+.issue-history li::before {
+    content: "";
+    position: absolute;
+    left: -6px;
+    top: 6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 0 4px #e6f0ff;
+}
+.issue-history time { display: inline-block; color: var(--muted); font-size: 13px; margin-left: 12px }
+.dt-main .issue-history li p { margin: 4px 0; white-space: pre-wrap }
+.issue-history nav { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 18px }

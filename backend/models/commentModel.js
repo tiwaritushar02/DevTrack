@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 
 const commentSchema = new mongoose.Schema({
+    pendingEvents: { type: [mongoose.Schema.Types.Mixed], default: undefined, select: false },
 
     organisationId: {
         type: mongoose.Schema.Types.ObjectId,
@@ -41,5 +42,10 @@ commentSchema.index({
     issueId: 1,
     createdAt: 1
 });
+
+commentSchema.index(
+    { organisationId: 1, projectId: 1 },
+    { name: "pending_audit_events", partialFilterExpression: { "pendingEvents.0": { $exists: true } } }
+);
 
 module.exports = mongoose.model("Comment", commentSchema);

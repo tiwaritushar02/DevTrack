@@ -80,7 +80,7 @@ function ScreenshotPreview({ path, token, filename }) {
 }
 
 
-function IssueAttachments({ issuePath, isArchived }) {
+function IssueAttachments({ issuePath, isArchived, onUploaded }) {
 
     const { token } = useAuth();
 
@@ -195,6 +195,7 @@ function IssueAttachments({ issuePath, isArchived }) {
                 fileInputRef.current.value = "";
             }
 
+            onUploaded?.();
             setRefresh(previous => previous + 1);
 
         } catch (error) {

@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 const Issue = require("../models/issueModel");
 const User = require("../models/userModel");
 const ProjectMember = require("../models/projectMemberModel");
-const { recordIssueEvent } = require("../utils/issueEvents");
+const { createWithEvent, changeWithEvent, notify } = require("../utils/issueEvents");
 
 
 // Create Issue
@@ -28,7 +28,7 @@ const createIssue = async (req, res) => {
             });
         }
 
-        const issue = await Issue.create({
+        const issue = await createWithEvent(req, Issue, {
             title,
             description,
             issueType,
@@ -36,14 +36,9 @@ const createIssue = async (req, res) => {
             organisationId: req.user.organisationId,
             projectId: req.project._id,
             createdBy: req.user._id
-        });
-
-        await recordIssueEvent(
-            req,
-            issue,
-            "issue_created",
-            "A new issue was created"
-        );
+        }, "issue_created", "Created the issue", doc => ({
+            title: doc.title, priority: doc.priority, issueType: doc.issueType, status: doc.status
+        }));
 
         return res.status(201).json({
             message: "Issue created successfully",
@@ -87,12 +82,12 @@ const assignIssue = async (req, res) => {
             });
         }
 
-        const developer = await User.exists({
+        const developer = await User.findOne({
             _id: assignedTo,
             organisationId: req.user.organisationId,
             role: "developer",
             isActive: true
-        });
+        }).select("name");
 
         if (!developer) {
             return res.status(404).json({
@@ -113,30 +108,28 @@ const assignIssue = async (req, res) => {
             });
         }
 
-        const issue = await Issue.findOneAndUpdate(
-            {
-                _id: issueId,
-                projectId: req.project._id,
-                organisationId: req.user.organisationId,
-                status: { $in: ["open", "reopened"] }
-            },
-            { $set: { assignedTo } },
-            { new: true, runValidators: true }
-        );
-
-        if (!issue) {
-            return res.status(404).json({
-                message: "Assignable issue not found"
-            });
+        const filter = {
+            _id: issueId, projectId: req.project._id,
+            organisationId: req.user.organisationId,
+            status: { $in: ["open", "reopened"] }
+        };
+        const current = await Issue.findOne(filter);
+        if (!current) return res.status(404).json({ message: "Assignable issue not found" });
+        if (current.assignedTo?.equals(developer._id)) {
+            return res.json({ message: "Already assigned", issue: current });
         }
-
-        await recordIssueEvent(
-            req,
-            issue,
-            "issue_assigned",
-            "An issue has been assigned to you",
-            issue.assignedTo
+        const previous = current.assignedTo && await User.findOne({
+            _id: current.assignedTo, organisationId: req.user.organisationId
+        }).select("name");
+        const issue = await changeWithEvent(req,
+            { ...filter, assignedTo: current.assignedTo }, { assignedTo },
+            current.assignedTo ? "issue_reassigned" : "issue_assigned",
+            current.assignedTo ? "Reassigned the issue" : "Assigned the issue",
+            current.assignedTo ? { userId: current.assignedTo, name: previous?.name || "Former developer" } : null,
+            { userId: developer._id, name: developer.name }
         );
+        if (!issue) return res.status(409).json({ message: "Assignment changed. Try again" });
+        await notify(req, issue, issue.assignedTo, "An issue has been assigned to you");
 
         return res.status(200).json({
             message: "Issue assigned successfully",
@@ -394,11 +387,8 @@ const updateIssueStatus = async (req, res) => {
 
         filter.status = issue.status;
 
-        const updatedIssue = await Issue.findOneAndUpdate(
-            filter,
-            { $set: { status } },
-            { new: true, runValidators: true }
-        );
+        const updatedIssue = await changeWithEvent(req, filter, { status },
+            "issue_status_changed", `Issue status changed to ${status}`, issue.status, status);
 
         if (!updatedIssue) {
             return res.status(409).json({
@@ -415,15 +405,7 @@ const updateIssueStatus = async (req, res) => {
                     ? updatedIssue.assignedTo
                     : null;
 
-        // Generate activity log and notification
-
-        await recordIssueEvent(
-            req,
-            updatedIssue,
-            "issue_status_changed",
-            `Issue status changed to ${status}`,
-            recipientId
-        );
+        await notify(req, updatedIssue, recipientId, `Issue status changed to ${status}`);
 
         return res.status(200).json({
             message: "Issue status updated successfully",
@@ -468,7 +450,29 @@ const getIssueById = async (req, res) => {
     }
 };
 
+async function updateIssuePriority(req, res) {
+    const { issueId } = req.params;
+    const priority = req.body?.priority;
+    if (!mongoose.isObjectIdOrHexString(issueId) || !Issue.schema.path("priority").enumValues.includes(priority)) {
+        return res.status(400).json({ message: "Invalid issue or priority" });
+    }
+    if (req.project.status === "archived") return res.status(400).json({ message: "Project is archived" });
+    try {
+        const filter = { _id: issueId, organisationId: req.user.organisationId, projectId: req.project._id };
+        const current = await Issue.findOne(filter);
+        if (!current) return res.status(404).json({ message: "Issue not found" });
+        if (current.priority === priority) return res.json({ issue: current });
+        const issue = await changeWithEvent(req, { ...filter, priority: current.priority }, { priority },
+            "issue_priority_changed", "Changed priority", current.priority, priority);
+        if (!issue) return res.status(409).json({ message: "Priority changed. Try again" });
+        return res.json({ issue });
+    } catch {
+        return res.status(500).json({ message: "Could not update priority" });
+    }
+}
+
 module.exports = {
+    updateIssuePriority,
     createIssue,
     assignIssue,
     getIssues,

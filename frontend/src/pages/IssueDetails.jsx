@@ -1,3 +1,4 @@
+import IssueHistory from "../components/IssueHistory";
 import { allowedMoves } from "../services/issueStatus";
 import { useState, useEffect, useCallback } from "react";
 import { useParams } from "react-router-dom";
@@ -13,6 +14,7 @@ function IssueDetails() {
     const [project, setProject] = useState(null);
     const [issue, setIssue] = useState(null);
 
+    const [historyVersion, setHistoryVersion] = useState(0);
     const [comments, setComments] = useState([]);
     const [developers, setDevelopers] = useState([]);
 
@@ -102,6 +104,7 @@ function IssueDetails() {
                 body
             });
 
+            setHistoryVersion(version => version + 1);
             await fetchDetails();
 
             return true;
@@ -202,6 +205,23 @@ function IssueDetails() {
             {error && <p role="alert">{error}</p>}
 
 
+            {canAssign && !isArchived && (
+                <form onSubmit={event => {
+                    event.preventDefault();
+                    const priority = new FormData(event.currentTarget).get("priority");
+                    performAction(`${issuePath}/priority`, "PATCH", { priority });
+                }}>
+                    <label>Priority
+                        <select name="priority" defaultValue={issue.priority} key={issue.priority}>
+                            {["low", "medium", "high", "critical"].map(value =>
+                                <option key={value} value={value}>{value}</option>
+                            )}
+                        </select>
+                    </label>
+                    <button disabled={submitting}>Update priority</button>
+                </form>
+            )}
+
             {/* Manager Assignment */}
 
             {canAssign &&
@@ -269,8 +289,11 @@ function IssueDetails() {
             <IssueAttachments
                 issuePath={issuePath}
                 isArchived={isArchived}
+                onUploaded={() => setHistoryVersion(version => version + 1)}
             />
 
+
+            <IssueHistory key={issuePath + historyVersion} issuePath={issuePath} />
 
             {/* Comments */}
 

@@ -105,6 +105,18 @@ test("project board persists drops, rolls back failures and isolates organisatio
         await expect(column("in_progress")).toContainText("Fix export");
         await page.getByRole("link", { name: "Issues", exact: true }).click();
         await expect(page.getByText("Fix export", { exact: true })).toBeVisible();
+        await page.goto(item);
+        const history = page.getByRole("region", { name: "Issue activity" });
+        await expect(history).toContainText("Status changed from open to in progress");
+        await expect(history).toContainText("Assigned to Morgan");
+        for (let i = 0; i < 7; i++) await api(item + "/comments", token, { content: "Note " + i });
+        await page.getByPlaceholder("Write a comment...").fill("Latest note");
+        await page.getByRole("button", { name: "Add Comment" }).click();
+        await expect(history).toContainText("Latest note");
+        await history.getByRole("button", { name: "Older" }).click();
+        await expect(history).toContainText("Created “Fix export”");
+        await history.getByRole("button", { name: "Newer" }).click();
+        await expect(history).toContainText("Latest note");
     } finally {
         server.close();
         await mongoose.connection.dropDatabase();

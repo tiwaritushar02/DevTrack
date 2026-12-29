@@ -107,6 +107,10 @@ async function test() {
         assert.equal((await request("GET", "/notifications", b.token)).notifications.length, 0);
         console.log("PASS project, issue lifecycle, comments, notifications and cross-organisation denial");
 
+        await require("./checkIssueHistory")({
+            request, base, path, admin: a, outsider: b, staff, password
+        });
+
         const race = ["First", "Second"].map(organisationName =>
             fetch(base + "/auth/register", { method: "POST", headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ ...signup, organisationName, email: "race@example.test" }) }));
