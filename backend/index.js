@@ -27,6 +27,10 @@ app.use(cors({
     allowedHeaders: ["Content-Type", "Authorization"]
 }));
 
+// The signature covers the original bytes, before JSON parsing.
+app.post("/api/github/webhook", express.raw({ type: "application/json", limit: "25mb", inflate: false }),
+    require("./controllers/githubWebhook"));
+
 app.use(express.json({
     limit: "1mb"
 }));
@@ -64,7 +68,8 @@ app.get("/", (req, res) => {
     res.send("DevTrack Backend is running");
 });
 
-connectDB().then(() => {
+connectDB().then(async () => {
+    await require("./utils/issueKeys").backfillIssueKeys();
     server.listen(PORT, () => {
         console.log(`Server is running on port ${PORT}`);
     });

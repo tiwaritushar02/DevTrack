@@ -32,6 +32,7 @@ function Card({ issue, path, moves, move, pending }) {
                 <strong data-priority={issue.priority}>{issue.priority}</strong>
                 {!!moves.length && !pending && <GripVertical aria-hidden="true" size={17} />}
             </header>
+            <span className="dt-issue-key">{issue.issueKey}</span>
             <Link to={`${path}/issues/${issue._id}`} onPointerDown={e => e.stopPropagation()}>{issue.title}</Link>
             <footer><UserRound size={15} />{issue.assignedTo?.name || "Unassigned"}</footer>
             {pending ? <small role="status">Saving…</small> : !!moves.length &&

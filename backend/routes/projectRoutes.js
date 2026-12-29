@@ -80,6 +80,18 @@ const { getAnalytics } = require("../controllers/analyticsController");
 
 router.get("/:projectId/analytics", authenticate, authorizeProjectAccess, getAnalytics);
 
+const github = require("../controllers/githubController");
+const manageRepository = [authenticate, authorizeRoles("admin", "manager"), authorizeProjectAccess];
+router.get("/:projectId/github", ...manageRepository, github.list);
+router.post("/:projectId/github/:step", ...manageRepository, github.connect);
+router.delete("/:projectId/github/:id", ...manageRepository, github.disconnect);
+router.get("/:projectId/issues/:issueId/github", authenticate, authorizeProjectAccess, github.links);
+router.use(["/:projectId/github", "/:projectId/issues/:issueId/github"], (err, req, res, next) => {
+    if (res.headersSent) return next(err);
+    if (err.code === 11000) return res.status(409).json({ message: "Repository already connected." });
+    res.status(502).json({ message: "GitHub integration unavailable. Try again later." });
+});
+
 // Project Routes
 
 router.post(

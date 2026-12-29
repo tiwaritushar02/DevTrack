@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { createRequire } from "node:module";
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 
 const backend = createRequire(new URL("../../backend/package.json", import.meta.url));
 const port = Number(process.env.TEST_MONGO_PORT);
@@ -11,6 +11,8 @@ test("project board persists drops, rolls back failures and isolates organisatio
     const mongoose = backend("mongoose");
     const express = backend("express");
     const app = express();
+    process.env.GITHUB_WEBHOOK_SECRET = randomUUID();
+    app.post("/api/github/webhook", express.raw({ type: "application/json" }), backend("./controllers/githubWebhook"));
     app.use(express.json());
     for (const route of ["auth", "user", "project", "notification"]) {
         app.use("/api/" + route + (route === "auth" ? "" : "s"), backend("./routes/" + route + "Routes"));
@@ -125,6 +127,22 @@ test("project board persists drops, rolls back failures and isolates organisatio
             }
             return route.fallback();
         });
+        await backend("./models/github").Connection.create({
+            projectId: issue.projectId, organisationId: issue.organisationId, connectedBy: manager._id,
+            installationId: 123, repositoryId: 456, fullName: "demo/test"
+        });
+        const payload = JSON.stringify({ installation: { id: 123 }, repository: { id: 456 },
+            ref: "refs/heads/export", commits: [{ id: "b".repeat(40), message: "Fix " + issue.issueKey }] });
+        const signature = createHmac("sha256", process.env.GITHUB_WEBHOOK_SECRET).update(payload).digest("hex");
+        const delivered = await request.post(origin + "/api/github/webhook", { data: payload, headers: {
+            "Content-Type": "application/json", "X-GitHub-Delivery": randomUUID(),
+            "X-GitHub-Event": "push", "X-Hub-Signature-256": "sha256=" + signature
+        } });
+        expect(delivered.status()).toBe(200);
+        await page.getByText("Refresh links").click();
+        const github = page.getByRole("region", { name: "GitHub development" });
+        await expect(github).toContainText("Fix " + issue.issueKey);
+        await expect(github.getByRole("link", { name: "export", exact: true })).toBeVisible();
         await page.getByRole("link", { name: "Analytics" }).click();
         await expect(page.getByRole("alert")).toContainText("Report unavailable");
         failReport = false;

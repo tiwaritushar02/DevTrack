@@ -188,3 +188,7 @@ In the Vercel frontend build, set `VITE_API_URL` to the public Render API URL, f
 Live delivery assumes one backend instance. Multiple replicas require a shared Socket.io adapter. The database keeps the inbox through a restart. Reconnecting clients reload their inbox and unread count, and Refresh works when WebSockets are unavailable.
 
 To test locally, install dependencies in both packages and run `TEST_MONGO_PORT=27017 npx playwright test tests/notifications.spec.js` from `frontend` with a disposable loopback MongoDB. This test starts isolated frontend and API servers and removes its randomly named database afterward.
+
+### GitHub integration
+
+See [GitHub App setup and operations](docs/github-app.md) for Render variables, repository permissions, callback and webhook URLs, delivery recovery and testing. After connecting a repository from a project's GitHub tab, include the issue key displayed in DevTrack (for example, `DEV-101`) in a commit message or pull request description.

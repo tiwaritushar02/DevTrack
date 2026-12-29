@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 
 const issueSchema = new mongoose.Schema({
+    issueKey: { type: String, unique: true, sparse: true },
     pendingEvents: { type: [mongoose.Schema.Types.Mixed], default: undefined, select: false },
 
     organisationId: {

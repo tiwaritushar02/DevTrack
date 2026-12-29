@@ -48,7 +48,7 @@ export default function IssueHistory({ issuePath }) {
                     <ol>
                         {result.activities.map(event => (
                             <li key={event._id}>
-                                <strong>{event.actorId?.name || "Former user"}</strong>
+                                <strong>{event.github ? "GitHub · @" + event.github.actor : event.actorId?.name || "Former user"}</strong>
                                 <time dateTime={event.createdAt}>{new Date(event.createdAt).toLocaleString()}</time>
                                 <p>{description(event)}</p>
                             </li>

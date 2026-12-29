@@ -1,3 +1,4 @@
+import IssueGithub from "../components/IssueGithub";
 import IssueHistory from "../components/IssueHistory";
 import { allowedMoves } from "../services/issueStatus";
 import { useState, useEffect, useCallback } from "react";
@@ -186,6 +187,7 @@ function IssueDetails() {
     return (
         <div className="issue-details">
 
+            <span className="dt-issue-key">{issue.issueKey}</span>
             <h1>{issue.title}</h1>
 
             <p>{issue.description}</p>
@@ -293,6 +295,7 @@ function IssueDetails() {
             />
 
 
+            <IssueGithub key={issuePath} issuePath={issuePath} issueKey={issue.issueKey} />
             <IssueHistory key={issuePath + historyVersion} issuePath={issuePath} />
 
             {/* Comments */}

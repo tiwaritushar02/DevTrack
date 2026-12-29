@@ -110,7 +110,7 @@ function ProjectActivity() {
                 <div className="activity" key={activity._id}>
 
                     <strong>
-                        {activity.actorId?.name || "Unknown User"}
+                        {activity.github ? "GitHub · @" + activity.github.actor : activity.actorId?.name || "Unknown User"}
                     </strong>
 
                     <p>{activity.action.replaceAll("_", " ")}</p>

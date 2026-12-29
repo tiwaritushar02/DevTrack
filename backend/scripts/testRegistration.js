@@ -14,6 +14,7 @@ async function test() {
     const db = "devtrack_test_" + randomUUID().replaceAll("-", "");
     await mongoose.connect("mongodb://127.0.0.1:" + port + "/" + db);
     const app = express();
+    app.post("/api/github/webhook", express.raw({ type: "application/json" }), require("../controllers/githubWebhook"));
     app.use(express.json());
     for (const name of ["auth", "organisation", "user", "project", "notification"]) {
         app.use("/api/" + name + (name === "auth" ? "" : "s"), require("../routes/" + name + "Routes"));
@@ -112,6 +113,8 @@ async function test() {
         });
 
         await require("./checkAnalytics")({ request, admin: a, outsider: b, staff });
+
+        await require("./checkGithub")({ request, base, path, staff, admin: a, outsider: b, issue });
 
         const race = ["First", "Second"].map(organisationName =>
             fetch(base + "/auth/register", { method: "POST", headers: { "Content-Type": "application/json" },

@@ -356,6 +356,7 @@ function ProjectIssues() {
                     key={issue._id}
                 >
 
+                    <span className="dt-issue-key">{issue.issueKey}</span>
                     <h3>{issue.title}</h3>
 
                     <p>{issue.description}</p>

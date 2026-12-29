@@ -1,3 +1,4 @@
+import ProjectGithub, { GithubCallback } from "./pages/ProjectGithub";
 import { lazy, Suspense } from "react";
 import ProjectBoard from "./pages/ProjectBoard";
 import {
@@ -80,7 +81,9 @@ function App() {
 
                     <Route element={<ProtectedRoute />}>
 
+                        <Route path="/github/callback" element={<GithubCallback />} />
                         <Route element={<DashboardLayout />}>
+                            <Route path="/projects/:projectId/github" element={<ProjectGithub />} />
 
                             <Route
                                 path="/dashboard"

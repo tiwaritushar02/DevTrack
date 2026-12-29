@@ -1,3 +1,4 @@
+const { nextIssueKey } = require("../utils/issueKeys");
 const { notifyIssue } = require("../utils/notifications");
 const mongoose = require("mongoose");
 const Issue = require("../models/issueModel");
@@ -30,6 +31,7 @@ const createIssue = async (req, res) => {
         }
 
         const issue = await createWithEvent(req, Issue, {
+            issueKey: await nextIssueKey(),
             title,
             description,
             issueType,
@@ -237,6 +239,7 @@ const getIssues = async (req, res) => {
             );
 
             filter.$or = [
+                { issueKey: search.trim().toUpperCase() },
                 {
                     title: {
                         $regex: safeSearch,
@@ -272,7 +275,7 @@ const getIssues = async (req, res) => {
             .limit(limitNumber);
 
         if (req.query.view === "board") {
-            query.select("title priority issueType status assignedTo")
+            query.select("issueKey title priority issueType status assignedTo")
                 .populate({
                     path: "assignedTo",
                     select: "name",
