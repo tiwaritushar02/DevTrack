@@ -10,6 +10,9 @@ const projectRoutes = require("./routes/projectRoutes");
 const helmet = require("helmet");
 const { rateLimit } = require("express-rate-limit");
 const app = express();
+const server = require("node:http").createServer(app);
+const origin = new URL(process.env.FRONTEND_URL || "http://localhost:5173").origin;
+require("./utils/socket").attachSocket(server, app, origin);
 const notificationRoutes =
     require("./routes/notificationRoutes");
 
@@ -19,7 +22,7 @@ app.disable("x-powered-by");
 app.use(helmet());
 
 app.use(cors({
-    origin: process.env.FRONTEND_URL,
+    origin,
     methods: ["GET", "POST", "PATCH", "DELETE", "PUT"],
     allowedHeaders: ["Content-Type", "Authorization"]
 }));
@@ -62,7 +65,7 @@ app.get("/", (req, res) => {
 });
 
 connectDB().then(() => {
-    app.listen(PORT, () => {
+    server.listen(PORT, () => {
         console.log(`Server is running on port ${PORT}`);
     });
 });

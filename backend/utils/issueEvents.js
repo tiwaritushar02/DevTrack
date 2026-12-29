@@ -1,5 +1,4 @@
 const mongoose = require("mongoose");
-const Notification = require("../models/notificationModel");
 const ActivityLog = require("../models/activityLogModel");
 const Issue = require("../models/issueModel");
 const Comment = require("../models/commentModel");
@@ -74,16 +73,4 @@ async function changeWithEvent(req, filter, changes, action, message, before, af
     return issue;
 }
 
-async function notify(req, issue, recipientId, message) {
-    if (!recipientId || String(recipientId) === String(req.user._id)) return;
-    try {
-        await Notification.create({
-            organisationId: req.user.organisationId, projectId: req.project._id,
-            issueId: issue._id, recipientId, message
-        });
-    } catch {
-        console.error("Issue notification write failed");
-    }
-}
-
-module.exports = { createWithEvent, changeWithEvent, flushEvents, notify };
+module.exports = { createWithEvent, changeWithEvent, flushEvents };

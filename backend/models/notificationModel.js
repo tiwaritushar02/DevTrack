@@ -43,6 +43,8 @@ notificationSchema.index({
     createdAt: -1
 });
 
+notificationSchema.index({ organisationId: 1, recipientId: 1, isRead: 1 });
+
 module.exports = mongoose.model(
     "Notification", notificationSchema
 );

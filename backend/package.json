@@ -3,11 +3,11 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-"scripts": {
+  "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
     "test": "echo \"Error: no test specified\" && exit 1"
-},
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
@@ -23,7 +23,8 @@
     "mongoose": "^9.13.6",
     "multer": "^2.5.0",
     "nodemailer": "^11.4.1",
-    "sharp": "^0.35.6"
+    "sharp": "^0.35.6",
+    "socket.io": "^4.8.4"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

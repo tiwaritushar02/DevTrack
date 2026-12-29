@@ -1,8 +1,9 @@
+const { notifyIssue } = require("../utils/notifications");
 const mongoose = require("mongoose");
 const Issue = require("../models/issueModel");
 const User = require("../models/userModel");
 const ProjectMember = require("../models/projectMemberModel");
-const { createWithEvent, changeWithEvent, notify } = require("../utils/issueEvents");
+const { createWithEvent, changeWithEvent } = require("../utils/issueEvents");
 
 
 // Create Issue
@@ -129,7 +130,7 @@ const assignIssue = async (req, res) => {
             { userId: developer._id, name: developer.name }
         );
         if (!issue) return res.status(409).json({ message: "Assignment changed. Try again" });
-        await notify(req, issue, issue.assignedTo, "An issue has been assigned to you");
+        await notifyIssue(req, issue, [issue.assignedTo], "An issue has been assigned to you");
 
         return res.status(200).json({
             message: "Issue assigned successfully",
@@ -396,16 +397,9 @@ const updateIssueStatus = async (req, res) => {
             });
         }
 
-        // Determine notification recipient
-
-        const recipientId =
-            status === "resolved"
-                ? updatedIssue.createdBy
-                : ["closed", "reopened"].includes(status)
-                    ? updatedIssue.assignedTo
-                    : null;
-
-        await notify(req, updatedIssue, recipientId, `Issue status changed to ${status}`);
+        await notifyIssue(req, updatedIssue,
+            [updatedIssue.createdBy, updatedIssue.assignedTo, req.project.managerId],
+            `Issue status changed to ${status}`);
 
         return res.status(200).json({
             message: "Issue status updated successfully",

@@ -2,62 +2,40 @@ const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
 const User = require("../models/userModel");
 
-const authenticate = async (req, res, next) => {
-
-    const authHeader = req.headers.authorization;
-
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-        return res.status(401).json({
-            message: "Access denied. Token required"
-        });
-    }
-
-    const token = authHeader.split(" ")[1];
-
+async function resolveSession(token) {
     let decoded;
-
     try {
-        decoded = jwt.verify(
-            token,
-            process.env.JWT_SECRET,
-            { algorithms: ["HS256"] }
-        );
-    } catch (error) {
-        return res.status(401).json({
-            message: "Invalid or expired token"
-        });
+        decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
+    } catch {
+        return { message: "Invalid or expired token" };
     }
-
-    if (!decoded.sub || !mongoose.isValidObjectId(decoded.sub)) {
-        return res.status(401).json({
-            message: "Invalid token"
-        });
+    if (!mongoose.isObjectIdOrHexString(decoded.sub)) return { message: "Invalid token" };
+    const user = await User.findById(decoded.sub)
+        .select("_id name email role organisationId isActive authVersion");
+    if (!user?.isActive || !mongoose.isObjectIdOrHexString(user.organisationId)) {
+        return { message: "Invalid or inactive user" };
     }
-
-    try {
-        const user = await User.findById(decoded.sub)
-    .select("_id name email role organisationId isActive authVersion");
-
-        if (!user || !user.isActive || !mongoose.isObjectIdOrHexString(user.organisationId)) {
-            return res.status(401).json({
-                message: "Invalid or inactive user"
-            });
-        }
-        if ((decoded.ver ?? 0) !== (user.authVersion ?? 0)) {
-    return res.status(401).json({
-        message: "Session expired. Please log in again"
-    });
+    if ((decoded.ver ?? 0) !== (user.authVersion ?? 0)) {
+        return { message: "Session expired. Please log in again" };
+    }
+    return { user, exp: decoded.exp };
 }
-        req.user = user;
 
-        next();
-
-    } catch (error) {
-        return res.status(500).json({
-            message: "Authentication failed"
-        });
+async function authenticate(req, res, next) {
+    const header = req.headers.authorization;
+    if (!header?.startsWith("Bearer ")) {
+        return res.status(401).json({ message: "Access denied. Token required" });
     }
-};
+    try {
+        const { user, message } = await resolveSession(header.slice(7));
+        if (!user) return res.status(401).json({ message });
+        req.user = user;
+        next();
+    } catch {
+        return res.status(500).json({ message: "Authentication failed" });
+    }
+}
+
 const authorizeRoles = (...allowedRoles) => {
 
     return (req, res, next) => {
@@ -78,4 +56,4 @@ const authorizeRoles = (...allowedRoles) => {
     };
 };
 
-module.exports = { authenticate, authorizeRoles };
+module.exports = { resolveSession, authenticate, authorizeRoles };

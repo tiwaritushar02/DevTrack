@@ -178,3 +178,13 @@ B.Tech Computer Science and Engineering
 Graphic Era Hill University
 
 [GitHub Profile](https://github.com/tiwaritushar02)
+
+### Live inbox deployment
+
+Run the Express web service on Render with `npm start` from `backend`. The API and Socket.io share the Render-provided `PORT`. Set `FRONTEND_URL` to the exact HTTPS origin of the production Vercel app, for example `https://example.vercel.app`. Use the same hostname to open DevTrack. Other browser origins, including preview domains, are rejected.
+
+In the Vercel frontend build, set `VITE_API_URL` to the public Render API URL, for example `https://example.onrender.com/api`, and rebuild. The browser connects directly to that origin over secure WebSockets at `/socket.io/`. The SPA rewrite stays unchanged. Keep the JWT secret and MongoDB URI on Render only.
+
+Live delivery assumes one backend instance. Multiple replicas require a shared Socket.io adapter. The database keeps the inbox through a restart. Reconnecting clients reload their inbox and unread count, and Refresh works when WebSockets are unavailable.
+
+To test locally, install dependencies in both packages and run `TEST_MONGO_PORT=27017 npx playwright test tests/notifications.spec.js` from `frontend` with a disposable loopback MongoDB. This test starts isolated frontend and API servers and removes its randomly named database afterward.

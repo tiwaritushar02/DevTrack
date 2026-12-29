@@ -1,3 +1,4 @@
+const { notifyIssue } = require("../utils/notifications");
 const { createWithEvent } = require("../utils/issueEvents");
 const mongoose = require("mongoose");
 const Comment = require("../models/commentModel");
@@ -30,11 +31,11 @@ const addComment = async (req, res) => {
             });
         }
 
-        const issue = await Issue.exists({
+        const issue = await Issue.findOne({
             _id: issueId,
             projectId: req.project._id,
             organisationId: req.user.organisationId
-        });
+        }).select("assignedTo createdBy");
 
         if (!issue) {
             return res.status(404).json({
@@ -49,6 +50,9 @@ const addComment = async (req, res) => {
             authorId: req.user._id,
             content
         }, "comment_added", "Added a comment", doc => ({ commentId: doc._id, content: doc.content }));
+
+        await notifyIssue(req, issue, [issue.assignedTo, issue.createdBy, req.project.managerId],
+            "A new comment was added to an issue");
 
         return res.status(201).json({
             message: "Comment added successfully",

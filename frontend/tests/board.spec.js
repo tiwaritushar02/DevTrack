@@ -12,7 +12,7 @@ test("project board persists drops, rolls back failures and isolates organisatio
     const express = backend("express");
     const app = express();
     app.use(express.json());
-    for (const route of ["auth", "user", "project"]) {
+    for (const route of ["auth", "user", "project", "notification"]) {
         app.use("/api/" + route + (route === "auth" ? "" : "s"), backend("./routes/" + route + "Routes"));
     }
     await mongoose.connect(`mongodb://127.0.0.1:${port}/board_test_${randomUUID()}`);
@@ -60,6 +60,7 @@ test("project board persists drops, rolls back failures and isolates organisatio
         await patch(token, "closed", 400);
         await patch(await login(tester.email), "closed", 400);
 
+        await page.routeWebSocket("**/socket.io/**", ws => ws.close());
         await page.addInitScript(value => sessionStorage.setItem("devtrack_token", value), token);
         let fail = false;
         const conflict = Promise.withResolvers();

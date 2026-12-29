@@ -1,67 +1,8 @@
-import { useState, useEffect, useCallback } from "react";
-import { Link } from "react-router-dom";
-
-import { useAuth } from "../context/AuthContext";
-import { apiRequest } from "../services/api";
+import { Link, useOutletContext } from "react-router-dom";
 
 function Notifications() {
-
-    const { token } = useAuth();
-
-    const [notifications, setNotifications] = useState([]);
-    const [unreadCount, setUnreadCount] = useState(0);
-
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-
-
-    const fetchNotifications = useCallback(async () => {
-
-        setLoading(true);
-        setError("");
-
-        try {
-
-            const data = await apiRequest("/notifications", {
-                token
-            });
-
-            setNotifications(data.notifications);
-            setUnreadCount(data.unreadCount);
-
-        } catch (error) {
-            setError(error.message);
-
-        } finally {
-            setLoading(false);
-        }
-
-    }, [token]);
-
-
-    useEffect(() => {
-
-        fetchNotifications();
-
-    }, [fetchNotifications]);
-
-
-    const markAsRead = async (id) => {
-
-        try {
-
-            await apiRequest(`/notifications/${id}/read`, {
-                method: "PATCH",
-                token
-            });
-
-            await fetchNotifications();
-
-        } catch (error) {
-            setError(error.message);
-        }
-    };
-
+    const { notifications, unreadCount, loading, error, live, refresh, markRead,
+        saving, page, setPage, hasMore } = useOutletContext();
 
     return (
         <div className="notifications-page">
@@ -70,11 +11,13 @@ function Notifications() {
 
             <h3>Unread: {unreadCount}</h3>
 
-            <button onClick={fetchNotifications}>
+            {live === false && <p role="status">Live updates disconnected. Refresh to check for new notifications.</p>}
+            <button disabled={saving || !unreadCount} onClick={() => markRead()}>Mark All as Read</button>
+            <button onClick={refresh}>
                 Refresh
             </button>
 
-            {error && <p>{error}</p>}
+            {error && <p role="alert">{error}</p>}
 
             {loading && <p>Loading notifications...</p>}
 
@@ -102,8 +45,9 @@ function Notifications() {
                     {!notification.isRead && (
 
                         <button
+                            disabled={saving}
                             onClick={() =>
-                                markAsRead(notification._id)
+                                markRead(notification._id)
                             }
                         >
                             Mark as Read
@@ -124,6 +68,10 @@ function Notifications() {
                 </div>
 
             ))}
+            {(page > 1 || hasMore) && <nav aria-label="Inbox pages">
+                <button disabled={page === 1} onClick={() => setPage(page - 1)}>Newer</button>
+                <button disabled={!hasMore} onClick={() => setPage(page + 1)}>Older</button>
+            </nav>}
 
         </div>
     );

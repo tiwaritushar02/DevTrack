@@ -1,3 +1,4 @@
+import useInbox from "../services/useInbox";
 import { Outlet, NavLink, Link, useLocation, useParams } from "react-router-dom";
 import { Bell, LayoutDashboard, Users, FolderKanban, Activity, LogOut } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -7,7 +8,8 @@ import "../styles/dashboard.css";
 import "../styles/workspace.css";
 
 export default function DashboardLayout() {
-    const { user, logout } = useAuth();
+    const { user, logout, token } = useAuth();
+    const inbox = useInbox(token);
     const { pathname, hash } = useLocation();
     const { projectId } = useParams();
     const home = `/${user.role}/dashboard`;
@@ -38,7 +40,11 @@ export default function DashboardLayout() {
                 <header className="dt-topbar">
                     <h2>{title}</h2>
                     <div className="dt-topbar-right">
-                        <NavLink to="/notifications" aria-label="Notifications"><Bell /></NavLink>
+                        <NavLink className="dt-bell" to="/notifications"
+                            aria-label={`Notifications, ${inbox.unreadCount} unread`}>
+                            <Bell />
+                            {inbox.unreadCount > 0 && <span aria-live="polite">{inbox.unreadCount}</span>}
+                        </NavLink>
                         <div className="dt-profile">{user.name}<small>{role}</small></div>
                         <div className="dt-avatar" title={user.name}>{user.name[0].toUpperCase()}</div>
                     </div>
@@ -51,7 +57,7 @@ export default function DashboardLayout() {
                         {canManage && <NavLink to={project + "/team"}>Team</NavLink>}
                         <NavLink to={project + "/activity"}>Activity</NavLink>
                     </nav>}
-                    <Outlet />
+                    <Outlet context={inbox} />
                 </main>
             </div>
         </div>

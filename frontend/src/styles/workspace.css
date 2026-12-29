@@ -158,3 +158,18 @@
     .dt-main form label, .dt-directory label { flex-basis: 100%; max-width: none }
     .dt-main label :is(input,textarea,select) { font-size: 16px }
 }
+
+.dt-bell { position: relative }
+.dt-bell span {
+    position: absolute;
+    top: -2px;
+    right: -4px;
+    min-width: 19px;
+    text-align: center;
+    padding: 2px 5px;
+    border-radius: 12px;
+    background: #bd2845;
+    color: white;
+    font: 700 11px/15px Inter, sans-serif;
+    box-shadow: 0 0 0 2px white;
+}

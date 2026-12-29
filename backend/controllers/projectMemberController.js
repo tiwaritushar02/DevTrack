@@ -1,3 +1,4 @@
+const { notifyMembership } = require("../utils/notifications");
 const mongoose = require("mongoose");
 const Project = require("../models/projectModel");
 const User = require("../models/userModel");
@@ -67,6 +68,7 @@ const addProjectMember = async (req, res) => {
             addedBy: req.user._id
         });
 
+        await notifyMembership(req, project, userId, "added to");
         return res.status(201).json({
             message: "Member added successfully",
             member
@@ -179,6 +181,7 @@ if (pendingIssue) {
             });
         }
 
+        await notifyMembership(req, project, userId, "removed from");
         return res.status(200).json({
             message: "Member removed successfully"
         });
